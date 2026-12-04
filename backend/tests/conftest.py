@@ -1,7 +1,7 @@
 """Shared test fixtures."""
 
 from collections.abc import Callable, Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -9,10 +9,19 @@ import yaml
 from fastapi.testclient import TestClient
 
 from app.config import REPO_ROOT, Settings
-from app.domain.loan import LoanDomainPack
+from app.domain.base import load_policy_pack
+from app.domain.loan import ATTRIBUTE_UNITS, FEATURE_NAMES, LoanDomainPack
+from app.domain.registry import domain_pack_for
 from app.main import create_app
 from app.models.application import Application
+from app.models.artifacts import RiskModelArtifact
+from app.models.claim import Attribute, Claim, SourceType
+from app.models.params import Params
 from app.models.policy import PolicyPack
+from app.models.trace import DecisionTrace
+from app.services.bootstrap import build_params_v0, train_risk_model
+from app.services.decisions import decide
+from app.sim.cohorts import COHORTS, CohortRecord, build_cohort
 
 SETTINGS_ENV_VARS = (
     "APP_ENV",
@@ -28,6 +37,15 @@ SETTINGS_ENV_VARS = (
 
 SHIPPED_POLICY_PACK = REPO_ROOT / "policy_packs" / "loan_v1.yaml"
 AS_OF = datetime(2026, 11, 2, 10, 30, tzinfo=UTC)
+
+# The source id each source type uses in the simulator.
+SOURCE_IDS: dict[SourceType, str] = {
+    SourceType.SELF_DECLARED: "application_form",
+    SourceType.SALARY_SLIP: "salary_slip",
+    SourceType.ITR: "itr",
+    SourceType.EMPLOYER_VERIFICATION: "employer_hr",
+    SourceType.BUREAU_API: "bureau_api",
+}
 
 
 @pytest.fixture
@@ -79,3 +97,86 @@ def make_application() -> Callable[..., Application]:
         return Application(**(fields | overrides))
 
     return _make
+
+
+def make_claim(
+    source_type: SourceType,
+    attribute: Attribute,
+    value: float,
+    *,
+    age_days: float = 0,
+    application_id: str = "T-0001",
+) -> Claim:
+    """A claim observed `age_days` before `AS_OF`, from the usual source id of its type."""
+    return Claim.create(
+        application_id=application_id,
+        attribute=attribute,
+        value=value,
+        unit=ATTRIBUTE_UNITS[attribute],
+        source_id=SOURCE_IDS[source_type],
+        source_type=source_type,
+        observed_at=AS_OF - timedelta(days=age_days),
+        raw_ref=f"{SOURCE_IDS[source_type]}:test",
+    )
+
+
+@pytest.fixture
+def risk_model() -> RiskModelArtifact:
+    """A hand-written risk model, so expected probabilities can be worked out on paper.
+
+    At the feature means the logit is the intercept, 2.0, and P(repay) = 0.8808. A higher
+    EMI ratio or loan-to-income lowers it; a higher bureau score or tenure raises it.
+    """
+    return RiskModelArtifact(
+        feature_names=FEATURE_NAMES,
+        coefficients=(-1.0, 1.0, 0.2, -0.1),
+        intercept=2.0,
+        means=(0.30, 700.0, 36.0, 4.0),
+        scales=(0.10, 50.0, 30.0, 2.0),
+        n_samples=800,
+        n_repaid=680,
+    )
+
+
+@pytest.fixture
+def params_v0(policy_pack: PolicyPack, risk_model: RiskModelArtifact) -> Params:
+    """Version 0 parameters: the shipped pack's priors and the hand-written risk model."""
+    return build_params_v0(policy_pack, risk_model, AS_OF)
+
+
+@pytest.fixture
+def rohan(make_application: Callable[..., Application]) -> tuple[Application, tuple[Claim, ...]]:
+    """The Rohan case from the Phase 2 document: a healthy applicant who says he has been
+    in his job for 36 months, while his employer confirms 8."""
+    application = make_application(requested_amount=200_000, tenor_months=36, annual_rate=0.14)
+    claims = (
+        make_claim(SourceType.SELF_DECLARED, Attribute.MONTHLY_INCOME, 80_000),
+        make_claim(SourceType.SELF_DECLARED, Attribute.TENURE_MONTHS, 36),
+        make_claim(SourceType.SELF_DECLARED, Attribute.EXISTING_EMI, 5_000),
+        make_claim(SourceType.SALARY_SLIP, Attribute.MONTHLY_INCOME, 80_500, age_days=12),
+        make_claim(SourceType.EMPLOYER_VERIFICATION, Attribute.TENURE_MONTHS, 8, age_days=3),
+        make_claim(SourceType.BUREAU_API, Attribute.BUREAU_SCORE, 760, age_days=5),
+        make_claim(SourceType.BUREAU_API, Attribute.EXISTING_EMI, 5_100, age_days=5),
+    )
+    return application, claims
+
+
+@pytest.fixture
+def rohan_trace(rohan: tuple[Application, tuple[Claim, ...]], params_v0: Params) -> DecisionTrace:
+    """The full trace of the Rohan case under the hand-written version 0."""
+    application, claims = rohan
+    return decide(application, claims, params_v0)
+
+
+@pytest.fixture(scope="session")
+def cohort_s() -> list[CohortRecord]:
+    """Cohort S exactly as `seed` generates it. Built once per test session."""
+    return build_cohort(COHORTS["S"])
+
+
+@pytest.fixture(scope="session")
+def trained_params(cohort_s: list[CohortRecord]) -> Params:
+    """Version 0 with the risk model really trained on cohort S."""
+    policy = load_policy_pack(SHIPPED_POLICY_PACK)
+    risk_model = train_risk_model(cohort_s, domain_pack_for(policy))
+    return build_params_v0(policy, risk_model, AS_OF)
