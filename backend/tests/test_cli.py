@@ -6,9 +6,11 @@ import pytest
 
 from app import cli
 from app.config import Settings
+from app.models.trace import DecisionTrace
 
-# `seed`, `experiment` and `demo` are forwarded by the task runner; `decide` takes an argument.
-NOT_BUILT_YET = [["experiment"], ["demo"], ["decide", "H-0001"]]
+NOT_BUILT_YET = [["experiment"], ["demo"]]
+
+SEED_SIZE = 60
 
 
 @pytest.fixture
@@ -16,6 +18,14 @@ def cli_settings(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> Setting
     """Make the CLI use default settings instead of a developer's `.env`."""
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
     return settings
+
+
+@pytest.fixture
+def seeded(cli_settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Path:
+    """A data directory holding small cohorts S, L and H, as `seed` writes them."""
+    assert cli.main(["seed", "--size", str(SEED_SIZE), "--data-dir", str(tmp_path)]) == 0
+    capsys.readouterr()  # discard the seed report
+    return tmp_path
 
 
 @pytest.mark.parametrize("argv", NOT_BUILT_YET)
@@ -88,5 +98,87 @@ def test_seed_rejects_a_size_that_is_not_a_positive_number(
 ) -> None:
     with pytest.raises(SystemExit) as exit_info:
         cli.main(["seed", "--size", size])
+
+    assert exit_info.value.code != 0
+
+
+def test_decide_prints_the_trace_of_one_application(
+    seeded: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["decide", "H-0003", "--data-dir", str(seeded)]) == 0
+
+    # The whole of stdout is one trace that passes the schema.
+    trace = DecisionTrace.model_validate_json(capsys.readouterr().out)
+    assert (trace.application_id, trace.params_version) == ("H-0003", "v0")
+    assert {claim.application_id for claim in trace.stages.evidence} == {"H-0003"}
+
+
+def test_decide_cohort_prints_one_trace_per_line(
+    seeded: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["decide", "--cohort", "H", "--n", "4", "--data-dir", str(seeded)]) == 0
+
+    traces = [
+        DecisionTrace.model_validate_json(line) for line in capsys.readouterr().out.splitlines()
+    ]
+    assert [trace.application_id for trace in traces] == ["H-0001", "H-0002", "H-0003", "H-0004"]
+
+
+def test_decide_summary_counts_are_computed_from_the_decisions(
+    seeded: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    arguments = ["decide", "--cohort", "L", "--data-dir", str(seeded)]
+    assert cli.main(arguments) == 0
+    traces = [
+        DecisionTrace.model_validate_json(line) for line in capsys.readouterr().out.splitlines()
+    ]
+
+    assert cli.main([*arguments, "--summary"]) == 0
+    summary = capsys.readouterr().out
+
+    # One table row per decision, showing that decision's own label.
+    for trace in traces:
+        row = re.search(rf"^{trace.application_id}\s+(\w+)", summary, flags=re.MULTILINE)
+        assert row is not None
+        assert row.group(1) == trace.stages.decision.label.value
+    # The counts printed under the table are the counts of those labels.
+    assert f"Label counts ({SEED_SIZE} decisions, params v0):" in summary
+    printed = {
+        label: int(count)
+        for label, count in re.findall(r"^  (\w+)\s+(\d+)\s+[\d.]+%$", summary, flags=re.MULTILINE)
+    }
+    labels = [trace.stages.decision.label.value for trace in traces]
+    assert printed == {
+        label: labels.count(label) for label in ("APPROVE", "REFER_TO_HUMAN", "REJECT")
+    }
+
+
+def test_decide_before_seeding_fails_with_a_readable_error(
+    cli_settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["decide", "H-0001", "--data-dir", str(tmp_path)]) == 1
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "S.jsonl" in captured.err
+    assert "seed" in captured.err
+
+
+def test_decide_unknown_application_fails_with_a_readable_error(
+    seeded: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["decide", "H-9999", "--data-dir", str(seeded)]) == 1
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "No application 'H-9999'" in captured.err
+
+
+@pytest.mark.parametrize("arguments", [[], ["H-0001", "--cohort", "H"], ["--cohort", "Q"]])
+def test_decide_needs_exactly_one_valid_target(
+    cli_settings: Settings, arguments: list[str]
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["decide", *arguments])
 
     assert exit_info.value.code != 0
