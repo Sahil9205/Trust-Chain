@@ -1,0 +1,123 @@
+# Policy pack for unsecured personal loans (India, INR).
+#
+# Everything about a decision that is configured rather than coded lives here.
+# The whole pack is copied into each parameter version, so past decisions can be
+# replayed even after this file changes. Unknown keys are rejected on load.
+
+pack_id: loan_v1
+domain: personal_loan
+description: Unsecured personal loans, India, INR.
+
+# --- Policy rules -----------------------------------------------------------
+# Each rule states that `feature op threshold` must hold. Features are computed by the loan
+# domain pack from the resolved attributes and the application terms:
+#   total_emi_ratio = (existing_emi + new_emi) / monthly_income
+#   loan_to_income  = requested_amount / monthly_income
+# HARD: failing it rejects. SOFT: failing it forbids APPROVE and forces a referral.
+rules:
+  - id: emi_ratio
+    description: Total EMI (existing plus new) must not exceed 45% of monthly income.
+    feature: total_emi_ratio
+    op: "<="
+    threshold: 0.45
+    severity: HARD
+  - id: bureau_score
+    description: Bureau score must be at least 650.
+    feature: bureau_score
+    op: ">="
+    threshold: 650
+    severity: HARD
+  - id: tenure_months
+    description: At least 12 months in the current job.
+    feature: tenure_months
+    op: ">="
+    threshold: 12
+    severity: SOFT
+  - id: loan_to_income
+    description: Requested amount must not exceed 12 times monthly income.
+    feature: loan_to_income
+    op: "<="
+    threshold: 12
+    severity: HARD
+
+# --- Decision thresholds ----------------------------------------------------
+# Tune on cohort L only. Never on the held-out cohort H.
+thresholds:
+  theta_reject: 0.50      # calibrated P(repay) below this: REJECT
+  theta_approve: 0.80     # calibrated P(repay) at or above this is needed for APPROVE
+  c_min: 0.60             # evidence confidence at or above this is needed for APPROVE
+  ambiguity_margin: 0.10  # contradicting claims closer in reliability than this are ambiguous
+
+# --- Agreement tolerances ---------------------------------------------------
+# Two values of an attribute agree when their difference is at most the tolerance.
+#   relative: |a - b| / max(|a|, |b|)     absolute: |a - b|
+tolerances:
+  monthly_income: {kind: relative, value: 0.15}
+  tenure_months: {kind: absolute, value: 6}
+  bureau_score: {kind: absolute, value: 30}
+  existing_emi: {kind: relative, value: 0.20}
+
+# --- Evidence confidence ----------------------------------------------------
+# score = clip(sum(weight * reliability of the resolved claim) - penalties, 0, 1)
+confidence:
+  weights:                 # must sum to 1
+    monthly_income: 0.35
+    bureau_score: 0.30
+    existing_emi: 0.20
+    tenure_months: 0.15
+  conflict_penalty: 0.05   # per attribute that has contradicting claims
+  ambiguity_penalty: 0.10  # once, if any conflict is ambiguous
+
+# --- Required verification --------------------------------------------------
+# Missing verification is itself information: it is recorded in the trace and costs confidence.
+required_verification:
+  - id: income_verified
+    attribute: monthly_income
+    any_of: [SALARY_SLIP, ITR]
+    penalty: 0.15
+    why_it_matters: >-
+      Self-declared income is often overstated, and both the EMI ratio and the
+      loan-to-income rule depend on it.
+  - id: tenure_verified
+    attribute: tenure_months
+    any_of: [EMPLOYER_VERIFICATION]
+    penalty: 0.10
+    why_it_matters: >-
+      Job tenure is only self-declared, and the 12-month tenure rule depends on it.
+  - id: bureau_score_present
+    attribute: bureau_score
+    any_of: [BUREAU_API]
+    penalty: 0.30
+    why_it_matters: >-
+      Without a bureau score neither the score rule nor the risk model can be evaluated.
+
+# --- Sources and initial trust ----------------------------------------------
+# prior_mean is the starting belief that a claim from this source is correct. These priors
+# are deliberately naive (an experimental design choice, not an empirical estimate): the
+# learning loop is expected to correct them from verification audits.
+sources:
+  SELF_DECLARED:
+    attributes: [monthly_income, tenure_months, existing_emi]
+    prior_mean: 0.60
+  SALARY_SLIP:
+    attributes: [monthly_income]
+    prior_mean: 0.90
+  ITR:
+    attributes: [monthly_income]
+    prior_mean: 0.85
+  EMPLOYER_VERIFICATION:
+    attributes: [tenure_months]
+    prior_mean: 0.85
+  BUREAU_API:
+    attributes: [bureau_score, existing_emi]
+    prior_mean: 0.90
+
+# Each prior is worth this many observations: Beta(mean * n, (1 - mean) * n).
+prior_pseudo_counts: 10
+
+# --- Recency decay ----------------------------------------------------------
+# effective reliability = mean * exp(-rate_per_year * max(0, age_days - grace_days) / 365)
+recency:
+  applies_to: [BUREAU_API]
+  grace_days: 90
+  rate_per_year: 0.25
