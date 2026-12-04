@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trustchain"
+description = "TrustChain AI: self-auditing decision engine for personal-loan underwriting"
+requires-python = ">=3.11"
+dynamic = ["version"]
+# Exact pins. numpy, scipy and networkx are held one minor release behind the newest
+# because their newest releases need Python >= 3.12 and this project supports 3.11.
+# The full resolved environment (including transitive packages) is in requirements.lock.
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "langgraph==1.2.25",
+    "scikit-learn==1.9.1",
+    "numpy==2.4.6",
+    "scipy==1.17.1",
+    "networkx==3.6.1",
+    "pyyaml==6.0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.29.0",
+    "ruff==0.17.6",
+]
+# Only needed when LLM_PROVIDER=anthropic. The default mock provider needs nothing extra.
+llm = [
+    "anthropic==2.16.0",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "app.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# importlib mode lets test files in different folders share a name (tests mirror app/).
+addopts = "-ra --import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
