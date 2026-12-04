@@ -117,6 +117,21 @@ def test_tolerance_comes_from_the_pack(loan_domain: LoanDomainPack) -> None:
     assert not loan_domain.within_tolerance(Attribute.BUREAU_SCORE, 700, 731)
 
 
+def test_every_feature_names_the_attributes_it_is_computed_from(
+    loan_domain: LoanDomainPack,
+) -> None:
+    # The evidence graph links resolved values to rules through this table. A feature
+    # missing from it would break the graph for every rule on that feature.
+    assert loan_domain.feature_names == FEATURE_NAMES
+    assert loan_domain.feature_inputs("total_emi_ratio") == (
+        Attribute.MONTHLY_INCOME,
+        Attribute.EXISTING_EMI,
+    )
+    assert loan_domain.feature_inputs("loan_to_income") == (Attribute.MONTHLY_INCOME,)
+    assert loan_domain.feature_inputs("bureau_score") == (Attribute.BUREAU_SCORE,)
+    assert loan_domain.feature_inputs("tenure_months") == (Attribute.TENURE_MONTHS,)
+
+
 def test_pack_with_a_rule_on_an_unknown_feature_is_rejected(
     policy_pack_data: dict[str, Any],
 ) -> None:
