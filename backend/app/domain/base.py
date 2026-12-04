@@ -77,9 +77,19 @@ class DomainPack(Protocol):
     and ships a policy pack; the pipeline itself does not change."""
 
     policy: PolicyPack
+    # Features the risk model is fitted on, in column order.
+    feature_names: tuple[str, ...]
+
+    def new_emi(self, application: Application) -> float:
+        """The periodic payment the requested terms imply."""
+        ...
 
     def within_tolerance(self, attribute: Attribute, a: float, b: float) -> bool:
         """Do two claimed values of an attribute agree?"""
+        ...
+
+    def feature_inputs(self, feature: str) -> tuple[Attribute, ...]:
+        """The attributes a feature is computed from (it also uses the application terms)."""
         ...
 
     def features(

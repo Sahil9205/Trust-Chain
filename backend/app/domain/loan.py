@@ -25,6 +25,15 @@ LOAN_TO_INCOME = "loan_to_income"
 # Order matters: it is the column order of the risk model.
 FEATURE_NAMES: tuple[str, ...] = (TOTAL_EMI_RATIO, BUREAU_SCORE, TENURE_MONTHS, LOAN_TO_INCOME)
 
+# The attributes each feature is computed from. Used to link resolved values to the rules
+# they decide in the evidence graph.
+FEATURE_INPUTS: dict[str, tuple[Attribute, ...]] = {
+    TOTAL_EMI_RATIO: (Attribute.MONTHLY_INCOME, Attribute.EXISTING_EMI),
+    BUREAU_SCORE: (Attribute.BUREAU_SCORE,),
+    TENURE_MONTHS: (Attribute.TENURE_MONTHS,),
+    LOAN_TO_INCOME: (Attribute.MONTHLY_INCOME,),
+}
+
 
 def compute_emi(principal: float, annual_rate: float, tenor_months: int) -> float:
     """Equated monthly instalment of a fully amortising loan.
@@ -48,6 +57,8 @@ def compute_emi(principal: float, annual_rate: float, tenor_months: int) -> floa
 class LoanDomainPack:
     """Implements `DomainPack` for unsecured personal loans."""
 
+    feature_names: tuple[str, ...] = FEATURE_NAMES
+
     def __init__(self, policy: PolicyPack) -> None:
         unknown = sorted({rule.feature for rule in policy.rules} - set(FEATURE_NAMES))
         if unknown:
@@ -68,6 +79,9 @@ class LoanDomainPack:
 
     def within_tolerance(self, attribute: Attribute, a: float, b: float) -> bool:
         return within_tolerance(self.policy.tolerances[attribute], a, b)
+
+    def feature_inputs(self, feature: str) -> tuple[Attribute, ...]:
+        return FEATURE_INPUTS[feature]
 
     def features(
         self, application: Application, values: Mapping[Attribute, float]
