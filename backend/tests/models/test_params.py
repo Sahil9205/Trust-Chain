@@ -4,10 +4,21 @@ import pytest
 from pydantic import ValidationError
 
 from app.domain.base import initial_reliabilities
+from app.models.artifacts import CalibrationArtifact, RiskModelArtifact
 from app.models.claim import Attribute, SourceType
 from app.models.params import Params
 from app.models.policy import PolicyPack
 from tests.conftest import AS_OF
+
+RISK_MODEL = RiskModelArtifact(
+    feature_names=("bureau_score",),
+    coefficients=(1.0,),
+    intercept=2.0,
+    means=(700.0,),
+    scales=(50.0,),
+    n_samples=10,
+    n_repaid=8,
+)
 
 
 def _params(policy_pack: PolicyPack, **overrides: Any) -> Params:
@@ -17,6 +28,8 @@ def _params(policy_pack: PolicyPack, **overrides: Any) -> Params:
         "reliabilities": tuple(initial_reliabilities(policy_pack)),
         "thresholds": policy_pack.thresholds,
         "policy_pack": policy_pack,
+        "risk_model": RISK_MODEL,
+        "calibration": CalibrationArtifact(),
     }
     return Params(**(fields | overrides))
 
@@ -59,3 +72,4 @@ def test_params_survive_a_json_round_trip(policy_pack: PolicyPack) -> None:
 
     assert restored == params
     assert restored.policy_pack.rules == policy_pack.rules
+    assert restored.risk_model == RISK_MODEL
