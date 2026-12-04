@@ -223,3 +223,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# TrustChain project additions (everything above is the unchanged Python template)
+# ---------------------------------------------------------------------------
+
+# The template's `lib/` rule above matches every lib folder, including the frontend's
+# source folder. Without this line frontend/lib would never be committed.
+!frontend/lib/
+
+# Local environment variants. The .env.example files are committed.
+.env.*
+!.env.example
+
+# Node
+node_modules/
+
+# Generated data: reproducible from seeds, never committed
+data/
+*.db
+*.db-wal
+*.db-shm
