@@ -1,12 +1,23 @@
 """How much a source is trusted, and the edges of the evidence graph."""
 
 from enum import StrEnum
+from functools import lru_cache
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field
 from scipy.stats import beta as beta_distribution
 
 from app.models.claim import Attribute, SourceType
+
+
+@lru_cache(maxsize=4096)
+def _beta_interval(alpha: float, beta: float, level: float) -> tuple[float, float]:
+    """Equal-tailed interval of Beta(alpha, beta). Cached: every decision under one
+    parameter version asks for the same few distributions, and the quantile is slow."""
+    tail = (1 - level) / 2
+    low = beta_distribution.ppf(tail, alpha, beta)
+    high = beta_distribution.ppf(1 - tail, alpha, beta)
+    return float(low), float(high)
 
 
 class Reliability(BaseModel):
@@ -31,10 +42,7 @@ class Reliability(BaseModel):
         """Equal-tailed credible interval for the probability that a claim is correct."""
         if not 0 < level < 1:
             raise ValueError("level must be between 0 and 1")
-        tail = (1 - level) / 2
-        low = beta_distribution.ppf(tail, self.alpha, self.beta)
-        high = beta_distribution.ppf(1 - tail, self.alpha, self.beta)
-        return float(low), float(high)
+        return _beta_interval(self.alpha, self.beta, level)
 
     @classmethod
     def from_prior(
