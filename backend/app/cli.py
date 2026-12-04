@@ -1,11 +1,12 @@
 """Command-line entry point: `python -m app.cli <command>`.
 
-`seed` is implemented. The other commands are registered now, so the task runner and the
-documentation stay stable, and each is filled in by the phase that builds it.
+`seed` and `decide` are implemented. The other commands are registered now, so the task
+runner and the documentation stay stable, and each is filled in by the phase that builds it.
 """
 
 import argparse
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -13,11 +14,19 @@ from app import __version__
 from app.config import REPO_ROOT, get_settings
 from app.domain.base import PolicyPackError
 from app.domain.loan import LoanDomainPack
+from app.models.trace import DecisionLabel, DecisionTrace
+from app.services.bootstrap import bootstrap_v0
+from app.services.decisions import (
+    ApplicationNotFoundError,
+    decide,
+    find_engine_input,
+    load_engine_inputs,
+)
 from app.sim.cohorts import COHORTS, CohortSpec, CohortSummary, build_cohort, save_cohort, summarize
 from app.sim.generator import SimConfig, solve_b0
 
 # command -> phase that implements it
-PENDING_COMMANDS: dict[str, int] = {"decide": 2, "experiment": 4, "demo": 8}
+PENDING_COMMANDS: dict[str, int] = {"experiment": 4, "demo": 8}
 
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -43,6 +52,28 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="directory to write cohorts/ into (default: the DATA_DIR setting)",
+    )
+
+    decide_parser = subparsers.add_parser(
+        "decide",
+        help="decide one application (prints its trace) or a cohort, under parameter version v0",
+    )
+    target = decide_parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("application_id", nargs="?", help="for example H-0001")
+    target.add_argument("--cohort", choices=sorted(COHORTS), help="decide a whole cohort")
+    decide_parser.add_argument(
+        "--n", type=_positive_int, default=None, help="with --cohort: only the first N applicants"
+    )
+    decide_parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="with --cohort: print a table and label counts instead of one trace per line",
+    )
+    decide_parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="directory holding cohorts/ (default: the DATA_DIR setting)",
     )
 
     for name, phase in PENDING_COMMANDS.items():
@@ -118,10 +149,83 @@ def run_seed(size: int | None, data_dir: Path | None) -> int:
     return EXIT_OK
 
 
+def _format_decisions(traces: Sequence[DecisionTrace]) -> str:
+    """A table with one row per decision, then how often each label occurs."""
+    header = ("application", "label", "p_cal", "confidence", "conflicts", "missing")
+    rows = [header]
+    for trace in traces:
+        stages = trace.stages
+        p_cal = stages.calibration.p_cal
+        conflicts = [
+            conflict.attribute.value + (" (ambiguous)" if conflict.ambiguous else "")
+            for conflict in stages.conflicts
+        ]
+        rows.append(
+            (
+                trace.application_id,
+                stages.decision.label.value,
+                "n/a" if p_cal is None else f"{p_cal:.3f}",
+                f"{stages.evidence_confidence.score:.3f}",
+                ", ".join(conflicts) or "-",
+                ", ".join(item.id for item in stages.missing) or "-",
+            )
+        )
+    widths = [max(len(row[column]) for row in rows) for column in range(len(header))]
+    lines = [
+        "  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)).rstrip()
+        for row in rows
+    ]
+
+    counts = Counter(trace.stages.decision.label for trace in traces)
+    versions = ", ".join(sorted({trace.params_version for trace in traces}))
+    lines.append("")
+    lines.append(f"Label counts ({len(traces)} decisions, params {versions}):")
+    lines.extend(
+        f"  {label.value:<15}{counts[label]:>5}  {_percent(counts[label] / len(traces))}"
+        for label in DecisionLabel
+    )
+    return "\n".join(lines)
+
+
+def run_decide(
+    application_id: str | None,
+    cohort: str | None,
+    limit: int | None,
+    summary: bool,
+    data_dir: Path | None,
+) -> int:
+    settings = get_settings()
+    if data_dir is not None:
+        settings = settings.model_copy(update={"data_dir": data_dir})
+    try:
+        # Until the event store exists (Phase 3), v0 is rebuilt from cohort S on each run.
+        params = bootstrap_v0(settings)
+        if application_id is not None:
+            item = find_engine_input(settings.cohorts_dir, application_id)
+            print(decide(item.application, item.claims, params).model_dump_json(indent=2))
+            return EXIT_OK
+
+        assert cohort is not None  # argparse requires an application id or --cohort
+        inputs = load_engine_inputs(settings.cohorts_dir, cohort)[:limit]
+        traces = [decide(item.application, item.claims, params) for item in inputs]
+    except (PolicyPackError, FileNotFoundError, ApplicationNotFoundError) as error:
+        print(error, file=sys.stderr)
+        return EXIT_FAILED
+
+    if summary:
+        print(_format_decisions(traces))
+    else:
+        for trace in traces:
+            print(trace.model_dump_json())
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args, _extra = build_parser().parse_known_args(argv)
     if args.command == "seed":
         return run_seed(args.size, args.data_dir)
+    if args.command == "decide":
+        return run_decide(args.application_id, args.cohort, args.n, args.summary, args.data_dir)
 
     phase = PENDING_COMMANDS[args.command]
     print(f"'{args.command}' is not implemented until Phase {phase}.", file=sys.stderr)
