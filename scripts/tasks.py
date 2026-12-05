@@ -82,6 +82,7 @@ def test() -> int:
         ("backend format", [python, "-m", "ruff", "format", "--check", "."], BACKEND),
         ("frontend lint", [npm, "run", "lint"], FRONTEND),
         ("frontend types", [npm, "run", "typecheck"], FRONTEND),
+        ("frontend tests", [npm, "run", "test"], FRONTEND),
     ]
     failed = [name for name, cmd, cwd in checks if _run(cmd, cwd) != 0]
     print()
