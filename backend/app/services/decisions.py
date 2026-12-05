@@ -15,10 +15,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import NamedTuple
 
-from app.audit.store import DuplicateEventError, EventStore
+from app.audit.store import DuplicateEventError, EventStore, SqliteEventStore
+from app.config import get_settings
 from app.engine.pipeline import assemble_trace, run_pipeline, trace_id_for
 from app.engine.replay import replay_trace
-from app.llm.explain import template_explanation
+from app.llm.cache import CachedLLM, LLMCache, MemoryLLMCache, StoreLLMCache
+from app.llm.client import DisabledLLM, LLMClient, MockLLM, get_llm_client
+from app.llm.explain import explain_decision
+from app.llm.extract import extract_claims, merge_claims
+from app.llm.nli import judge_employment
 from app.models.application import Application
 from app.models.claim import Claim
 from app.models.events import ApplicationReceived, Event, EventType
@@ -28,6 +33,7 @@ from app.models.trace import (
     DecisionSummary,
     DecisionTrace,
     Integrity,
+    ReplayDifference,
     ReplayResult,
 )
 from app.services.bootstrap import active_params, load_params
@@ -56,10 +62,26 @@ class TraceNotFoundError(LookupError):
 # --- Deciding (no storage) --------------------------------------------------
 
 
-def decide(application: Application, claims: Sequence[Claim], params: Params) -> DecisionTrace:
-    """Decide one application under `params` and return its trace. Nothing is stored."""
-    stages = run_pipeline(application, claims, params)
-    return assemble_trace(application, params, stages, template_explanation(stages))
+def decide(
+    application: Application,
+    claims: Sequence[Claim],
+    params: Params,
+    *,
+    llm: LLMClient | None = None,
+    cache: LLMCache | None = None,
+) -> DecisionTrace:
+    """Decide one application under `params` and return its trace. Nothing is stored.
+
+    Extraction and NLI run before the graph; the explanation runs after (D23). With no
+    notes and no employment-type pair the only model call is the explanation.
+    """
+    cached = CachedLLM(llm or MockLLM(), cache or MemoryLLMCache())
+    extracted, _dropped = extract_claims(application, cached)
+    all_claims = merge_claims(claims, extracted)
+    nli = judge_employment(all_claims, cached)
+    stages = run_pipeline(application, all_claims, params, nli_judgments=nli.judgments)
+    explanation = explain_decision(stages, cached)
+    return assemble_trace(application, params, stages, explanation, llm_calls=cached.take_calls())
 
 
 # --- Applications -------------------------------------------------------------
@@ -75,7 +97,8 @@ def submit_application(
 
     Submitting the same application with the same claims again returns the existing
     event and writes nothing. The same id with different content is refused: the recorded
-    evidence of an application is never replaced.
+    evidence of an application is never replaced. Extracted notes claims are not stored
+    here; they are rebuilt from the LLM cache on decide and on replay.
     """
     payload = ApplicationReceived(application=application, claims=tuple(claims)).model_dump(
         mode="json"
@@ -115,12 +138,15 @@ def run_decision(
     application_id: str,
     params_version: str | None = None,
     now: datetime | None = None,
+    *,
+    llm: LLMClient | None = None,
 ) -> DecisionTrace:
     """Decide a recorded application and store the trace as a DECISION_MADE event.
 
     Decides under the named parameter version, or the active one. The version is always
     read from the log, so every stored decision can be replayed. Deciding the same
     application under the same version again returns the stored trace and writes nothing.
+    LLM responses are written to the store's `llm_cache` table when the store supports it.
     """
     params = active_params(store) if params_version is None else load_params(store, params_version)
     trace_id = trace_id_for(application_id, params.version)
@@ -129,7 +155,15 @@ def run_decision(
         return _trace_from_event(existing)
 
     received = load_application(store, application_id)
-    trace = decide(received.application, received.claims, params)
+    cache: LLMCache
+    client: LLMClient
+    if isinstance(store, SqliteEventStore):
+        cache = StoreLLMCache(store)
+        client = llm or get_llm_client(get_settings())
+    else:
+        cache = MemoryLLMCache()
+        client = llm or MockLLM()
+    trace = decide(received.application, received.claims, params, llm=client, cache=cache)
     # The chain position is not known until the event is written, so it is not stored (D6).
     payload = trace.model_dump(mode="json", exclude={"integrity"})
     try:
@@ -165,17 +199,53 @@ def list_decisions(
     )
 
 
-def replay(store: EventStore, trace_id: str) -> ReplayResult:
+def replay(store: EventStore, trace_id: str, *, llm: LLMClient | None = None) -> ReplayResult:
     """Recompute a stored decision from the application, claims and parameter version
     recorded in the log, and compare.
 
     The parameter version is the one the trace names. If it is not in the log this raises
-    `ParamsNotFoundError`; the active version is never used in its place.
+    `ParamsNotFoundError`; the active version is never used in its place. Extraction and
+    NLI are read from the LLM cache by the ids in the trace; a missing or tampered entry
+    is a replay failure. The provider defaults to disabled so a cache miss cannot hide.
     """
     stored = get_trace(store, trace_id)
     received = load_application(store, stored.application_id)
     params = load_params(store, stored.params_version)
-    return replay_trace(received.application, received.claims, params, stored)
+
+    cache_diff: list[ReplayDifference] = []
+    claims = received.claims
+    judgments: tuple[tuple[str, str, str], ...] = ()
+    if isinstance(store, SqliteEventStore) and stored.stages.llm_calls:
+        cache = StoreLLMCache(store)
+        cache_diff.extend(_llm_cache_differences(stored, cache))
+        try:
+            # Cache ids include the model name; reuse the one that wrote the entries.
+            model_name = "mock"
+            for ref in stored.stages.llm_calls:
+                entry = cache.get(ref.cache_id)
+                if entry is not None:
+                    model_name = entry.model
+                    break
+            provider = llm or DisabledLLM(model_name=model_name)
+            cached = CachedLLM(provider, cache)
+            extracted, _dropped = extract_claims(received.application, cached)
+            claims = merge_claims(received.claims, extracted)
+            judgments = judge_employment(claims, cached).judgments
+        except Exception as error:
+            cache_diff.append(
+                ReplayDifference(
+                    stage="llm_cache",
+                    path="rebuild",
+                    stored="ok",
+                    replayed=str(error),
+                )
+            )
+
+    result = replay_trace(received.application, claims, params, stored, nli_judgments=judgments)
+    if not cache_diff:
+        return result
+    diff = tuple(cache_diff) + result.diff
+    return result.model_copy(update={"match": False, "diff": diff})
 
 
 # --- Cohort files -------------------------------------------------------------
@@ -213,3 +283,28 @@ def _trace_from_event(event: Event) -> DecisionTrace:
 
 def _utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+def _llm_cache_differences(stored: DecisionTrace, cache: LLMCache) -> list[ReplayDifference]:
+    found: list[ReplayDifference] = []
+    for ref in stored.stages.llm_calls:
+        entry = cache.get(ref.cache_id)
+        if entry is None:
+            found.append(
+                ReplayDifference(
+                    stage="llm_cache",
+                    path=ref.cache_id,
+                    stored=ref.response_hash,
+                    replayed=None,
+                )
+            )
+        elif entry.response_hash != ref.response_hash:
+            found.append(
+                ReplayDifference(
+                    stage="llm_cache",
+                    path=ref.cache_id,
+                    stored=ref.response_hash,
+                    replayed=entry.response_hash,
+                )
+            )
+    return found

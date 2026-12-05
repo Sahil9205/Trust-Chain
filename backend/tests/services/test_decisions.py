@@ -92,10 +92,11 @@ def test_decide_returns_the_engine_result_as_a_trace(
     assert trace.decision_hash == compute_decision_hash(stages)
     assert trace.trace_id == trace_id_for(application.application_id, "v0")
     assert trace.params_version == "v0"
-    # No language model in this phase: a validated template and no model calls.
+    # Explainer runs through the mock and validates; Rohan has no notes so only that call.
     assert trace.stages.explanation.validated
     assert trace.stages.explanation.text.startswith("Decision: refer to a human underwriter.")
-    assert trace.stages.llm_calls == ()
+    assert len(trace.stages.llm_calls) == 1
+    assert trace.stages.llm_calls[0].purpose == "explain_decision"
 
 
 # --- applications in the log -----------------------------------------------------

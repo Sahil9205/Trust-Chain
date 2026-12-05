@@ -84,6 +84,13 @@ CREATE TABLE IF NOT EXISTS decision_index (
     created_at     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS decision_index_seq ON decision_index (seq);
+CREATE TABLE IF NOT EXISTS llm_cache (
+    cache_id       TEXT PRIMARY KEY,
+    purpose        TEXT NOT NULL,
+    model          TEXT NOT NULL,
+    response_json  TEXT NOT NULL,
+    response_hash  TEXT NOT NULL
+);
 """
 
 
@@ -157,6 +164,9 @@ class EventStore(Protocol):
     def count_decisions(
         self, *, label: DecisionLabel | None = None, params_version: str | None = None
     ) -> int: ...
+
+
+# --- LLM response cache (same SQLite file; not part of the event chain) --------
 
 
 class SqliteEventStore:
@@ -316,6 +326,45 @@ class SqliteEventStore:
                 f"SELECT COUNT(*) FROM decision_index {where}", arguments
             ).fetchone()
         return int(row[0])
+
+    # --- LLM cache -------------------------------------------------------------
+
+    def get_llm_cache(self, cache_id: str) -> dict[str, Any] | None:
+        """One cached model response, or None. Not part of the hash chain."""
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT cache_id, purpose, model, response_json, response_hash "
+                "FROM llm_cache WHERE cache_id = ?",
+                (cache_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "cache_id": row[0],
+            "purpose": row[1],
+            "model": row[2],
+            "response": json.loads(row[3]),
+            "response_hash": row[4],
+        }
+
+    def put_llm_cache(
+        self,
+        *,
+        cache_id: str,
+        purpose: str,
+        model: str,
+        response: Mapping[str, Any],
+        response_hash: str,
+    ) -> None:
+        """Store a model response. A second put with the same id is ignored (first wins)."""
+        payload_json = exact_json(dict(response))
+        with self._transaction() as connection:
+            connection.execute(
+                "INSERT OR IGNORE INTO llm_cache "
+                "(cache_id, purpose, model, response_json, response_hash) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (cache_id, purpose, model, payload_json, response_hash),
+            )
 
     # --- internals -------------------------------------------------------------
 

@@ -5,7 +5,8 @@ names, and the stored trace, the pure stages are run again. If the result is the
 the stored decision is exactly what the engine computes from that evidence under those
 parameters. If not, the differences are listed stage by stage.
 
-Like every engine module this is a pure function: the caller loads the inputs.
+Like every engine module this is a pure function: the caller loads the inputs, including
+any NLI judgments rebuilt from the LLM cache outside this module (D23).
 """
 
 from collections.abc import Sequence
@@ -25,12 +26,19 @@ from app.models.trace import (
 
 
 def replay_trace(
-    application: Application, claims: Sequence[Claim], params: Params, stored: DecisionTrace
+    application: Application,
+    claims: Sequence[Claim],
+    params: Params,
+    stored: DecisionTrace,
+    *,
+    nli_judgments: Sequence[tuple[str, str, str]] = (),
 ) -> ReplayResult:
     """Run the deterministic stages again and compare them with `stored`.
 
     `params` must be the version the stored trace names; anything else is a caller error
     and raises `ValueError`, because a comparison against other parameters says nothing.
+    `claims` must already include any notes-extracted claims; `nli_judgments` are the
+    cached text-contradiction results the original decision used.
     """
     if application.application_id != stored.application_id:
         raise ValueError(
@@ -43,7 +51,7 @@ def replay_trace(
             f"not {params.version}"
         )
 
-    replayed = run_pipeline(application, claims, params)
+    replayed = run_pipeline(application, claims, params, nli_judgments=nli_judgments)
     diff = _differences(_deterministic(stored.stages), _deterministic(replayed))
     replayed_hash = compute_decision_hash(replayed)
     return ReplayResult(
