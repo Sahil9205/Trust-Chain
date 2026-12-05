@@ -13,7 +13,6 @@ import math
 from collections.abc import Mapping, Sequence
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 
 from app.models.artifacts import RiskModelArtifact
 from app.models.trace import RiskResult
@@ -29,6 +28,10 @@ def fit_risk_model(
     feature_names: Sequence[str],
 ) -> RiskModelArtifact:
     """Fit P(repay) on rows of features and their outcomes (True = repaid)."""
+    # Imported here, not at the top: only fitting needs scikit-learn, and importing it
+    # takes seconds that every decision, replay and verification would otherwise pay.
+    from sklearn.linear_model import LogisticRegression
+
     if len(feature_rows) != len(repaid):
         raise ValueError("feature_rows and repaid must have the same length")
     if len(set(repaid)) < 2:

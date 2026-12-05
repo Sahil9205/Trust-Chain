@@ -14,8 +14,6 @@ from collections.abc import Sequence
 from functools import lru_cache
 from typing import Any, TypedDict
 
-from langgraph.graph import END, START, StateGraph
-
 from app.domain.base import DomainPack
 from app.domain.registry import domain_pack_for
 from app.engine.calibrate import calibrate
@@ -173,6 +171,10 @@ STAGES = (
 @lru_cache(maxsize=1)
 def _compiled_graph() -> Any:
     """The compiled graph. Built once: it holds no state between runs."""
+    # Imported here, not at the top: LangGraph takes seconds to import, and commands
+    # that never decide (verifying the chain, listing decisions) should not pay for it.
+    from langgraph.graph import END, START, StateGraph
+
     builder = StateGraph(PipelineState)
     previous = START
     for name, node in STAGES:

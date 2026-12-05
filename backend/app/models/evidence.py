@@ -5,7 +5,11 @@ from functools import lru_cache
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field
-from scipy.stats import beta as beta_distribution
+
+# The inverse of the regularised incomplete beta function, which is the quantile function
+# of the Beta distribution: betaincinv(a, b, q) is what scipy.stats.beta.ppf(q, a, b)
+# computes. Imported from scipy.special because scipy.stats takes seconds to import.
+from scipy.special import betaincinv
 
 from app.models.claim import Attribute, SourceType
 
@@ -15,8 +19,8 @@ def _beta_interval(alpha: float, beta: float, level: float) -> tuple[float, floa
     """Equal-tailed interval of Beta(alpha, beta). Cached: every decision under one
     parameter version asks for the same few distributions, and the quantile is slow."""
     tail = (1 - level) / 2
-    low = beta_distribution.ppf(tail, alpha, beta)
-    high = beta_distribution.ppf(1 - tail, alpha, beta)
+    low = betaincinv(alpha, beta, tail)
+    high = betaincinv(alpha, beta, 1 - tail)
     return float(low), float(high)
 
 
