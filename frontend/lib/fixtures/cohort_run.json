@@ -1,0 +1,8 @@
+{
+  "decided": 10,
+  "by_label": {
+    "REJECT": 2,
+    "APPROVE": 5,
+    "REFER_TO_HUMAN": 3
+  }
+}

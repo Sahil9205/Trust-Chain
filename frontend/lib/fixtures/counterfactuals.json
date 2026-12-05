@@ -1,0 +1,100 @@
+{
+  "original": {
+    "label": "REFER_TO_HUMAN",
+    "p_cal": 0.846117044194894
+  },
+  "scenarios": [
+    {
+      "lever": "tenure_verified_at_threshold",
+      "kind": "hypothetical",
+      "from": 8.0,
+      "to": 12.0,
+      "new_decision": "APPROVE",
+      "new_p_cal": 0.8565777374653089,
+      "delta_p": 0.010460693270414878,
+      "hypothetical": true
+    },
+    {
+      "lever": "conflict_resolved_other_way:tenure_months",
+      "kind": "hypothetical",
+      "from": 8.0,
+      "to": 36.0,
+      "new_decision": "APPROVE",
+      "new_p_cal": 0.9074820323965652,
+      "delta_p": 0.061364988201671244,
+      "hypothetical": true
+    },
+    {
+      "lever": "reduce_requested_amount",
+      "kind": "actual",
+      "from": 200000.0,
+      "to": 180000.0,
+      "new_decision": "REFER_TO_HUMAN",
+      "new_p_cal": 0.8561122457554202,
+      "delta_p": 0.009995201560526246,
+      "hypothetical": false
+    },
+    {
+      "lever": "reduce_requested_amount",
+      "kind": "actual",
+      "from": 200000.0,
+      "to": 160000.0,
+      "new_decision": "REFER_TO_HUMAN",
+      "new_p_cal": 0.865561380294134,
+      "delta_p": 0.01944433609924001,
+      "hypothetical": false
+    },
+    {
+      "lever": "reduce_requested_amount",
+      "kind": "actual",
+      "from": 200000.0,
+      "to": 140000.0,
+      "new_decision": "REFER_TO_HUMAN",
+      "new_p_cal": 0.8744809670488194,
+      "delta_p": 0.028363922853925416,
+      "hypothetical": false
+    },
+    {
+      "lever": "extend_tenor",
+      "kind": "actual",
+      "from": 36,
+      "to": 48,
+      "new_decision": "REFER_TO_HUMAN",
+      "new_p_cal": 0.8639160986537544,
+      "delta_p": 0.01779905445886043,
+      "hypothetical": false
+    },
+    {
+      "lever": "reduce_requested_amount",
+      "kind": "actual",
+      "from": 200000.0,
+      "to": 120000.0,
+      "new_decision": "REFER_TO_HUMAN",
+      "new_p_cal": 0.8828888360666786,
+      "delta_p": 0.03677179187178459,
+      "hypothetical": false
+    },
+    {
+      "lever": "reduce_requested_amount",
+      "kind": "actual",
+      "from": 200000.0,
+      "to": 100000.0,
+      "new_decision": "REFER_TO_HUMAN",
+      "new_p_cal": 0.8908038320982944,
+      "delta_p": 0.044686787903400416,
+      "hypothetical": false
+    },
+    {
+      "lever": "extend_tenor",
+      "kind": "actual",
+      "from": 36,
+      "to": 60,
+      "new_decision": "REFER_TO_HUMAN",
+      "new_p_cal": 0.8736193599067096,
+      "delta_p": 0.027502315711815606,
+      "hypothetical": false
+    }
+  ],
+  "flipped": true,
+  "best_delta": null
+}

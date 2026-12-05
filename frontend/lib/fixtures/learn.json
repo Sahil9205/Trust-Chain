@@ -1,0 +1,136 @@
+{
+  "version": "v1",
+  "parent_version": "v0",
+  "diff": {
+    "version": "v1",
+    "parent_version": "v0",
+    "outcomes_used": 10,
+    "audits_used": 3,
+    "reliabilities": [
+      {
+        "source_type": "SELF_DECLARED",
+        "attribute": "monthly_income",
+        "correct": 1,
+        "wrong": 2,
+        "alpha_before": 6.0,
+        "beta_before": 4.0,
+        "alpha_after": 7.0,
+        "beta_after": 6.0,
+        "mean_before": 0.6,
+        "mean_after": 0.5384615384615384
+      },
+      {
+        "source_type": "SELF_DECLARED",
+        "attribute": "tenure_months",
+        "correct": 3,
+        "wrong": 0,
+        "alpha_before": 6.0,
+        "beta_before": 4.0,
+        "alpha_after": 9.0,
+        "beta_after": 4.0,
+        "mean_before": 0.6,
+        "mean_after": 0.6923076923076923
+      },
+      {
+        "source_type": "SELF_DECLARED",
+        "attribute": "existing_emi",
+        "correct": 2,
+        "wrong": 1,
+        "alpha_before": 6.0,
+        "beta_before": 4.0,
+        "alpha_after": 8.0,
+        "beta_after": 5.0,
+        "mean_before": 0.6,
+        "mean_after": 0.6153846153846154
+      },
+      {
+        "source_type": "SELF_DECLARED",
+        "attribute": "employment_type",
+        "correct": 0,
+        "wrong": 0,
+        "alpha_before": 6.0,
+        "beta_before": 4.0,
+        "alpha_after": 6.0,
+        "beta_after": 4.0,
+        "mean_before": 0.6,
+        "mean_after": 0.6
+      },
+      {
+        "source_type": "SALARY_SLIP",
+        "attribute": "monthly_income",
+        "correct": 3,
+        "wrong": 0,
+        "alpha_before": 9.0,
+        "beta_before": 0.9999999999999998,
+        "alpha_after": 12.0,
+        "beta_after": 0.9999999999999998,
+        "mean_before": 0.9,
+        "mean_after": 0.9230769230769231
+      },
+      {
+        "source_type": "ITR",
+        "attribute": "monthly_income",
+        "correct": 1,
+        "wrong": 0,
+        "alpha_before": 8.5,
+        "beta_before": 1.5000000000000002,
+        "alpha_after": 9.5,
+        "beta_after": 1.5000000000000002,
+        "mean_before": 0.85,
+        "mean_after": 0.8636363636363636
+      },
+      {
+        "source_type": "EMPLOYER_VERIFICATION",
+        "attribute": "tenure_months",
+        "correct": 1,
+        "wrong": 0,
+        "alpha_before": 8.5,
+        "beta_before": 1.5000000000000002,
+        "alpha_after": 9.5,
+        "beta_after": 1.5000000000000002,
+        "mean_before": 0.85,
+        "mean_after": 0.8636363636363636
+      },
+      {
+        "source_type": "EMPLOYER_VERIFICATION",
+        "attribute": "employment_type",
+        "correct": 0,
+        "wrong": 0,
+        "alpha_before": 8.5,
+        "beta_before": 1.5000000000000002,
+        "alpha_after": 8.5,
+        "beta_after": 1.5000000000000002,
+        "mean_before": 0.85,
+        "mean_after": 0.85
+      },
+      {
+        "source_type": "BUREAU_API",
+        "attribute": "bureau_score",
+        "correct": 3,
+        "wrong": 0,
+        "alpha_before": 9.0,
+        "beta_before": 0.9999999999999998,
+        "alpha_after": 12.0,
+        "beta_after": 0.9999999999999998,
+        "mean_before": 0.9,
+        "mean_after": 0.9230769230769231
+      },
+      {
+        "source_type": "BUREAU_API",
+        "attribute": "existing_emi",
+        "correct": 3,
+        "wrong": 0,
+        "alpha_before": 9.0,
+        "beta_before": 0.9999999999999998,
+        "alpha_after": 12.0,
+        "beta_after": 0.9999999999999998,
+        "mean_before": 0.9,
+        "mean_after": 0.9230769230769231
+      }
+    ],
+    "calibration_before": "identity",
+    "calibration_after": "identity",
+    "calibration_outcomes": 0,
+    "calibration_note": "10 outcomes with a probability; at least 50 are needed to fit a calibration, so the parent's calibration is kept"
+  }
+}

@@ -1,0 +1,262 @@
+[
+  {
+    "source_type": "SELF_DECLARED",
+    "attribute": "monthly_income",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 6.0,
+        "beta": 4.0,
+        "mean": 0.6,
+        "ci_lo": 0.2992950562085404,
+        "ci_hi": 0.8630043377348335,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 7.0,
+        "beta": 6.0,
+        "mean": 0.5384615384615384,
+        "ci_lo": 0.27666968568210587,
+        "ci_hi": 0.7890553617607033,
+        "audited_correct": 1,
+        "audited_wrong": 2
+      }
+    ]
+  },
+  {
+    "source_type": "SELF_DECLARED",
+    "attribute": "tenure_months",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 6.0,
+        "beta": 4.0,
+        "mean": 0.6,
+        "ci_lo": 0.2992950562085404,
+        "ci_hi": 0.8630043377348335,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 9.0,
+        "beta": 4.0,
+        "mean": 0.6923076923076923,
+        "ci_lo": 0.4281415381218109,
+        "ci_hi": 0.9007539088504167,
+        "audited_correct": 3,
+        "audited_wrong": 0
+      }
+    ]
+  },
+  {
+    "source_type": "SELF_DECLARED",
+    "attribute": "existing_emi",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 6.0,
+        "beta": 4.0,
+        "mean": 0.6,
+        "ci_lo": 0.2992950562085404,
+        "ci_hi": 0.8630043377348335,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 8.0,
+        "beta": 5.0,
+        "mean": 0.6153846153846154,
+        "ci_lo": 0.3488755064188156,
+        "ci_hi": 0.8483477701915698,
+        "audited_correct": 2,
+        "audited_wrong": 1
+      }
+    ]
+  },
+  {
+    "source_type": "SELF_DECLARED",
+    "attribute": "employment_type",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 6.0,
+        "beta": 4.0,
+        "mean": 0.6,
+        "ci_lo": 0.2992950562085404,
+        "ci_hi": 0.8630043377348335,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 6.0,
+        "beta": 4.0,
+        "mean": 0.6,
+        "ci_lo": 0.2992950562085404,
+        "ci_hi": 0.8630043377348335,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      }
+    ]
+  },
+  {
+    "source_type": "SALARY_SLIP",
+    "attribute": "monthly_income",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 9.0,
+        "beta": 0.9999999999999998,
+        "mean": 0.9,
+        "ci_lo": 0.6637328831200572,
+        "ci_hi": 0.9971908632534008,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 12.0,
+        "beta": 0.9999999999999998,
+        "mean": 0.9230769230769231,
+        "ci_lo": 0.7353515306029489,
+        "ci_hi": 0.9978924067681397,
+        "audited_correct": 3,
+        "audited_wrong": 0
+      }
+    ]
+  },
+  {
+    "source_type": "ITR",
+    "attribute": "monthly_income",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 8.5,
+        "beta": 1.5000000000000002,
+        "mean": 0.85,
+        "ci_lo": 0.5855307225594675,
+        "ci_hi": 0.9877359123783805,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 9.5,
+        "beta": 1.5000000000000002,
+        "mean": 0.8636363636363636,
+        "ci_lo": 0.6186852289333836,
+        "ci_hi": 0.9889883262368389,
+        "audited_correct": 1,
+        "audited_wrong": 0
+      }
+    ]
+  },
+  {
+    "source_type": "EMPLOYER_VERIFICATION",
+    "attribute": "tenure_months",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 8.5,
+        "beta": 1.5000000000000002,
+        "mean": 0.85,
+        "ci_lo": 0.5855307225594675,
+        "ci_hi": 0.9877359123783805,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 9.5,
+        "beta": 1.5000000000000002,
+        "mean": 0.8636363636363636,
+        "ci_lo": 0.6186852289333836,
+        "ci_hi": 0.9889883262368389,
+        "audited_correct": 1,
+        "audited_wrong": 0
+      }
+    ]
+  },
+  {
+    "source_type": "EMPLOYER_VERIFICATION",
+    "attribute": "employment_type",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 8.5,
+        "beta": 1.5000000000000002,
+        "mean": 0.85,
+        "ci_lo": 0.5855307225594675,
+        "ci_hi": 0.9877359123783805,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 8.5,
+        "beta": 1.5000000000000002,
+        "mean": 0.85,
+        "ci_lo": 0.5855307225594675,
+        "ci_hi": 0.9877359123783805,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      }
+    ]
+  },
+  {
+    "source_type": "BUREAU_API",
+    "attribute": "bureau_score",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 9.0,
+        "beta": 0.9999999999999998,
+        "mean": 0.9,
+        "ci_lo": 0.6637328831200572,
+        "ci_hi": 0.9971908632534008,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 12.0,
+        "beta": 0.9999999999999998,
+        "mean": 0.9230769230769231,
+        "ci_lo": 0.7353515306029489,
+        "ci_hi": 0.9978924067681397,
+        "audited_correct": 3,
+        "audited_wrong": 0
+      }
+    ]
+  },
+  {
+    "source_type": "BUREAU_API",
+    "attribute": "existing_emi",
+    "points": [
+      {
+        "version": "v0",
+        "alpha": 9.0,
+        "beta": 0.9999999999999998,
+        "mean": 0.9,
+        "ci_lo": 0.6637328831200572,
+        "ci_hi": 0.9971908632534008,
+        "audited_correct": 0,
+        "audited_wrong": 0
+      },
+      {
+        "version": "v1",
+        "alpha": 12.0,
+        "beta": 0.9999999999999998,
+        "mean": 0.9230769230769231,
+        "ci_lo": 0.7353515306029489,
+        "ci_hi": 0.9978924067681397,
+        "audited_correct": 3,
+        "audited_wrong": 0
+      }
+    ]
+  }
+]

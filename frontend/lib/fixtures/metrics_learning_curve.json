@@ -1,0 +1,223 @@
+{
+  "points": [
+    {
+      "outcomes": 0,
+      "audits": 0,
+      "calibration": "identity",
+      "ece": {
+        "point": 0.41205816118359867,
+        "mean": 0.4133754772398932,
+        "ci_lo": 0.13878793076338136,
+        "ci_hi": 0.6602912795703528,
+        "resamples": 20,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.2988823833205318,
+        "mean": 0.3000151230928678,
+        "ci_lo": 0.09060041390983647,
+        "ci_hi": 0.488615978841174,
+        "resamples": 20,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.85
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.85
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.9
+        }
+      ]
+    },
+    {
+      "outcomes": 5,
+      "audits": 0,
+      "calibration": "identity",
+      "ece": {
+        "point": 0.41205816118359867,
+        "mean": 0.4133754772398932,
+        "ci_lo": 0.13878793076338136,
+        "ci_hi": 0.6602912795703528,
+        "resamples": 20,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.2988823833205318,
+        "mean": 0.3000151230928678,
+        "ci_lo": 0.09060041390983647,
+        "ci_hi": 0.488615978841174,
+        "resamples": 20,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.85
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.85
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.9
+        }
+      ]
+    },
+    {
+      "outcomes": 10,
+      "audits": 3,
+      "calibration": "identity",
+      "ece": {
+        "point": 0.41205816118359867,
+        "mean": 0.4133754772398932,
+        "ci_lo": 0.13878793076338136,
+        "ci_hi": 0.6602912795703528,
+        "resamples": 20,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.2988823833205318,
+        "mean": 0.3000151230928678,
+        "ci_lo": 0.09060041390983647,
+        "ci_hi": 0.488615978841174,
+        "resamples": 20,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.6153846153846154
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.5384615384615384
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.6923076923076923
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9166666666666666
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.8636363636363636
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.875
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9230769230769231
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.9230769230769231
+        }
+      ]
+    }
+  ]
+}

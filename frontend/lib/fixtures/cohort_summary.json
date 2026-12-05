@@ -1,0 +1,25 @@
+{
+  "size": 8,
+  "default_rate": 0.125,
+  "availability": {
+    "SELF_DECLARED": 1.0,
+    "SALARY_SLIP": 1.0,
+    "ITR": 0.5,
+    "EMPLOYER_VERIFICATION": 0.5,
+    "BUREAU_API": 1.0
+  },
+  "noise_events": {
+    "self_income_inflated": 0.25,
+    "self_tenure_inflated": 0.375,
+    "self_emi_understated": 0.4,
+    "slip_forged": 0.25,
+    "bureau_stale": 0.0
+  },
+  "rule_failures": {
+    "emi_ratio": 0.125,
+    "bureau_score": 0.125,
+    "tenure_months": 0.375,
+    "loan_to_income": 0.0
+  },
+  "any_hard_rule_failure": 0.25
+}

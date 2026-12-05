@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "trace_id": "trc_a932466970034a6e",
+      "application_id": "API-42-API-0001",
+      "label": "REJECT",
+      "p_cal": 0.7983039566843287,
+      "evidence_confidence": 0.8925000000000001,
+      "has_conflict": false,
+      "has_missing": false,
+      "ambiguous": false,
+      "params_version": "v0"
+    },
+    {
+      "trace_id": "trc_77ebe6a275bf4a47",
+      "application_id": "ROHAN-1",
+      "label": "REFER_TO_HUMAN",
+      "p_cal": 0.846117044194894,
+      "evidence_confidence": 0.8425,
+      "has_conflict": true,
+      "has_missing": false,
+      "ambiguous": false,
+      "params_version": "v0"
+    }
+  ],
+  "total": 2
+}

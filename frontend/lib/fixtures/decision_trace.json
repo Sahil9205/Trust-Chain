@@ -1,0 +1,538 @@
+{
+  "trace_id": "trc_a932466970034a6e",
+  "schema_version": "1.0",
+  "application_id": "API-42-API-0001",
+  "params_version": "v0",
+  "stages": {
+    "intake": {
+      "requested_amount": 248000.0,
+      "tenor_months": 36,
+      "annual_rate": 0.14,
+      "as_of": "2026-12-05T15:59:29.627827Z",
+      "new_emi": 8476.052179990325
+    },
+    "evidence": [
+      {
+        "id": "clm_66e5f9724bf5",
+        "application_id": "API-42-API-0001",
+        "attribute": "monthly_income",
+        "value": 66058.0,
+        "text_value": null,
+        "unit": "INR/month",
+        "source_id": "application_form",
+        "source_type": "SELF_DECLARED",
+        "observed_at": "2026-12-05T15:59:29.627827Z",
+        "raw_ref": "application_form:monthly_income"
+      },
+      {
+        "id": "clm_c141cdf2c6f9",
+        "application_id": "API-42-API-0001",
+        "attribute": "tenure_months",
+        "value": 47.0,
+        "text_value": null,
+        "unit": "months",
+        "source_id": "application_form",
+        "source_type": "SELF_DECLARED",
+        "observed_at": "2026-12-05T15:59:29.627827Z",
+        "raw_ref": "application_form:months_in_job"
+      },
+      {
+        "id": "clm_40566e6ede6e",
+        "application_id": "API-42-API-0001",
+        "attribute": "existing_emi",
+        "value": 14287.0,
+        "text_value": null,
+        "unit": "INR/month",
+        "source_id": "application_form",
+        "source_type": "SELF_DECLARED",
+        "observed_at": "2026-12-05T15:59:29.627827Z",
+        "raw_ref": "application_form:existing_emi"
+      },
+      {
+        "id": "clm_289040c234fb",
+        "application_id": "API-42-API-0001",
+        "attribute": "monthly_income",
+        "value": 68378.0,
+        "text_value": null,
+        "unit": "INR/month",
+        "source_id": "salary_slip",
+        "source_type": "SALARY_SLIP",
+        "observed_at": "2026-11-22T15:59:29.627827Z",
+        "raw_ref": "salary_slip:2026-11 net pay"
+      },
+      {
+        "id": "clm_890fb0ccd7bc",
+        "application_id": "API-42-API-0001",
+        "attribute": "monthly_income",
+        "value": 71135.0,
+        "text_value": null,
+        "unit": "INR/month",
+        "source_id": "itr",
+        "source_type": "ITR",
+        "observed_at": "2026-07-03T15:59:29.627827Z",
+        "raw_ref": "itr:annual income INR 853616 / 12"
+      },
+      {
+        "id": "clm_489d6702e002",
+        "application_id": "API-42-API-0001",
+        "attribute": "tenure_months",
+        "value": 47.0,
+        "text_value": null,
+        "unit": "months",
+        "source_id": "employer_hr",
+        "source_type": "EMPLOYER_VERIFICATION",
+        "observed_at": "2026-12-04T15:59:29.627827Z",
+        "raw_ref": "employer_hr:joining date confirmation"
+      },
+      {
+        "id": "clm_cc56b74fcf23",
+        "application_id": "API-42-API-0001",
+        "attribute": "bureau_score",
+        "value": 635.0,
+        "text_value": null,
+        "unit": "points",
+        "source_id": "bureau_api",
+        "source_type": "BUREAU_API",
+        "observed_at": "2026-12-05T15:59:29.627827Z",
+        "raw_ref": "bureau_api:report dated 2026-12-05, score"
+      },
+      {
+        "id": "clm_ba6ebb6c061c",
+        "application_id": "API-42-API-0001",
+        "attribute": "existing_emi",
+        "value": 14860.0,
+        "text_value": null,
+        "unit": "INR/month",
+        "source_id": "bureau_api",
+        "source_type": "BUREAU_API",
+        "observed_at": "2026-12-05T15:59:29.627827Z",
+        "raw_ref": "bureau_api:report dated 2026-12-05, active EMI obligations"
+      }
+    ],
+    "provenance": [
+      {
+        "claim_id": "clm_66e5f9724bf5",
+        "source_type": "SELF_DECLARED",
+        "attribute": "monthly_income",
+        "base_reliability": 0.6,
+        "age_days": 0.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.6,
+        "reliability_ci": [
+          0.2992950562085404,
+          0.8630043377348335
+        ]
+      },
+      {
+        "claim_id": "clm_c141cdf2c6f9",
+        "source_type": "SELF_DECLARED",
+        "attribute": "tenure_months",
+        "base_reliability": 0.6,
+        "age_days": 0.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.6,
+        "reliability_ci": [
+          0.2992950562085404,
+          0.8630043377348335
+        ]
+      },
+      {
+        "claim_id": "clm_40566e6ede6e",
+        "source_type": "SELF_DECLARED",
+        "attribute": "existing_emi",
+        "base_reliability": 0.6,
+        "age_days": 0.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.6,
+        "reliability_ci": [
+          0.2992950562085404,
+          0.8630043377348335
+        ]
+      },
+      {
+        "claim_id": "clm_289040c234fb",
+        "source_type": "SALARY_SLIP",
+        "attribute": "monthly_income",
+        "base_reliability": 0.9,
+        "age_days": 13.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.9,
+        "reliability_ci": [
+          0.6637328831200572,
+          0.9971908632534008
+        ]
+      },
+      {
+        "claim_id": "clm_890fb0ccd7bc",
+        "source_type": "ITR",
+        "attribute": "monthly_income",
+        "base_reliability": 0.85,
+        "age_days": 155.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.85,
+        "reliability_ci": [
+          0.5855307225594675,
+          0.9877359123783805
+        ]
+      },
+      {
+        "claim_id": "clm_489d6702e002",
+        "source_type": "EMPLOYER_VERIFICATION",
+        "attribute": "tenure_months",
+        "base_reliability": 0.85,
+        "age_days": 1.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.85,
+        "reliability_ci": [
+          0.5855307225594675,
+          0.9877359123783805
+        ]
+      },
+      {
+        "claim_id": "clm_cc56b74fcf23",
+        "source_type": "BUREAU_API",
+        "attribute": "bureau_score",
+        "base_reliability": 0.9,
+        "age_days": 0.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.9,
+        "reliability_ci": [
+          0.6637328831200572,
+          0.9971908632534008
+        ]
+      },
+      {
+        "claim_id": "clm_ba6ebb6c061c",
+        "source_type": "BUREAU_API",
+        "attribute": "existing_emi",
+        "base_reliability": 0.9,
+        "age_days": 0.0,
+        "recency_factor": 1.0,
+        "effective_reliability": 0.9,
+        "reliability_ci": [
+          0.6637328831200572,
+          0.9971908632534008
+        ]
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "clm_66e5f9724bf5",
+          "kind": "claim",
+          "attribute": "monthly_income",
+          "label": "SELF_DECLARED: 66,058 INR/month"
+        },
+        {
+          "id": "clm_c141cdf2c6f9",
+          "kind": "claim",
+          "attribute": "tenure_months",
+          "label": "SELF_DECLARED: 47 months"
+        },
+        {
+          "id": "clm_40566e6ede6e",
+          "kind": "claim",
+          "attribute": "existing_emi",
+          "label": "SELF_DECLARED: 14,287 INR/month"
+        },
+        {
+          "id": "clm_289040c234fb",
+          "kind": "claim",
+          "attribute": "monthly_income",
+          "label": "SALARY_SLIP: 68,378 INR/month"
+        },
+        {
+          "id": "clm_890fb0ccd7bc",
+          "kind": "claim",
+          "attribute": "monthly_income",
+          "label": "ITR: 71,135 INR/month"
+        },
+        {
+          "id": "clm_489d6702e002",
+          "kind": "claim",
+          "attribute": "tenure_months",
+          "label": "EMPLOYER_VERIFICATION: 47 months"
+        },
+        {
+          "id": "clm_cc56b74fcf23",
+          "kind": "claim",
+          "attribute": "bureau_score",
+          "label": "BUREAU_API: 635 points"
+        },
+        {
+          "id": "clm_ba6ebb6c061c",
+          "kind": "claim",
+          "attribute": "existing_emi",
+          "label": "BUREAU_API: 14,860 INR/month"
+        },
+        {
+          "id": "res_monthly_income",
+          "kind": "resolved",
+          "attribute": "monthly_income",
+          "label": "monthly_income = 68,378"
+        },
+        {
+          "id": "res_tenure_months",
+          "kind": "resolved",
+          "attribute": "tenure_months",
+          "label": "tenure_months = 47"
+        },
+        {
+          "id": "res_bureau_score",
+          "kind": "resolved",
+          "attribute": "bureau_score",
+          "label": "bureau_score = 635"
+        },
+        {
+          "id": "res_existing_emi",
+          "kind": "resolved",
+          "attribute": "existing_emi",
+          "label": "existing_emi = 14,860"
+        },
+        {
+          "id": "rule_emi_ratio",
+          "kind": "rule",
+          "attribute": null,
+          "label": "emi_ratio: total_emi_ratio <= 0.45"
+        },
+        {
+          "id": "rule_bureau_score",
+          "kind": "rule",
+          "attribute": null,
+          "label": "bureau_score: bureau_score >= 650"
+        },
+        {
+          "id": "rule_tenure_months",
+          "kind": "rule",
+          "attribute": null,
+          "label": "tenure_months: tenure_months >= 12"
+        },
+        {
+          "id": "rule_loan_to_income",
+          "kind": "rule",
+          "attribute": null,
+          "label": "loan_to_income: loan_to_income <= 12"
+        }
+      ],
+      "edges": [
+        {
+          "src_id": "clm_66e5f9724bf5",
+          "dst_id": "clm_289040c234fb",
+          "type": "SUPPORTS"
+        },
+        {
+          "src_id": "clm_66e5f9724bf5",
+          "dst_id": "clm_890fb0ccd7bc",
+          "type": "SUPPORTS"
+        },
+        {
+          "src_id": "clm_c141cdf2c6f9",
+          "dst_id": "clm_489d6702e002",
+          "type": "SUPPORTS"
+        },
+        {
+          "src_id": "clm_40566e6ede6e",
+          "dst_id": "clm_ba6ebb6c061c",
+          "type": "SUPPORTS"
+        },
+        {
+          "src_id": "clm_289040c234fb",
+          "dst_id": "clm_890fb0ccd7bc",
+          "type": "SUPPORTS"
+        },
+        {
+          "src_id": "res_monthly_income",
+          "dst_id": "clm_289040c234fb",
+          "type": "DERIVED_FROM"
+        },
+        {
+          "src_id": "res_tenure_months",
+          "dst_id": "clm_489d6702e002",
+          "type": "DERIVED_FROM"
+        },
+        {
+          "src_id": "res_bureau_score",
+          "dst_id": "clm_cc56b74fcf23",
+          "type": "DERIVED_FROM"
+        },
+        {
+          "src_id": "res_existing_emi",
+          "dst_id": "clm_ba6ebb6c061c",
+          "type": "DERIVED_FROM"
+        },
+        {
+          "src_id": "res_monthly_income",
+          "dst_id": "rule_emi_ratio",
+          "type": "SATISFIES"
+        },
+        {
+          "src_id": "res_existing_emi",
+          "dst_id": "rule_emi_ratio",
+          "type": "SATISFIES"
+        },
+        {
+          "src_id": "res_bureau_score",
+          "dst_id": "rule_bureau_score",
+          "type": "VIOLATES"
+        },
+        {
+          "src_id": "res_tenure_months",
+          "dst_id": "rule_tenure_months",
+          "type": "SATISFIES"
+        },
+        {
+          "src_id": "res_monthly_income",
+          "dst_id": "rule_loan_to_income",
+          "type": "SATISFIES"
+        }
+      ]
+    },
+    "conflicts": [],
+    "resolution": [
+      {
+        "attribute": "monthly_income",
+        "value": 68378.0,
+        "resolved_from_claim_id": "clm_289040c234fb",
+        "source_type": "SALARY_SLIP",
+        "effective_reliability": 0.9,
+        "method": "agreeing_sources",
+        "margin": 0.05
+      },
+      {
+        "attribute": "tenure_months",
+        "value": 47.0,
+        "resolved_from_claim_id": "clm_489d6702e002",
+        "source_type": "EMPLOYER_VERIFICATION",
+        "effective_reliability": 0.85,
+        "method": "agreeing_sources",
+        "margin": 0.25
+      },
+      {
+        "attribute": "bureau_score",
+        "value": 635.0,
+        "resolved_from_claim_id": "clm_cc56b74fcf23",
+        "source_type": "BUREAU_API",
+        "effective_reliability": 0.9,
+        "method": "single_source",
+        "margin": null
+      },
+      {
+        "attribute": "existing_emi",
+        "value": 14860.0,
+        "resolved_from_claim_id": "clm_ba6ebb6c061c",
+        "source_type": "BUREAU_API",
+        "effective_reliability": 0.9,
+        "method": "agreeing_sources",
+        "margin": 0.3
+      }
+    ],
+    "missing": [],
+    "policy": [
+      {
+        "rule_id": "emi_ratio",
+        "description": "Total EMI (existing plus new) must not exceed 45% of monthly income.",
+        "feature": "total_emi_ratio",
+        "op": "<=",
+        "threshold": 0.45,
+        "hard": true,
+        "status": "pass",
+        "value": 0.3412801219689129
+      },
+      {
+        "rule_id": "bureau_score",
+        "description": "Bureau score must be at least 650.",
+        "feature": "bureau_score",
+        "op": ">=",
+        "threshold": 650.0,
+        "hard": true,
+        "status": "fail",
+        "value": 635.0
+      },
+      {
+        "rule_id": "tenure_months",
+        "description": "At least 12 months in the current job.",
+        "feature": "tenure_months",
+        "op": ">=",
+        "threshold": 12.0,
+        "hard": false,
+        "status": "pass",
+        "value": 47.0
+      },
+      {
+        "rule_id": "loan_to_income",
+        "description": "Requested amount must not exceed 12 times monthly income.",
+        "feature": "loan_to_income",
+        "op": "<=",
+        "threshold": 12.0,
+        "hard": true,
+        "status": "pass",
+        "value": 3.626897540144491
+      }
+    ],
+    "risk": {
+      "features": {
+        "bureau_score": 635.0,
+        "loan_to_income": 3.626897540144491,
+        "tenure_months": 47.0,
+        "total_emi_ratio": 0.3412801219689129
+      },
+      "p_raw": 0.7983039566843287
+    },
+    "calibration": {
+      "p_cal": 0.7983039566843287,
+      "ci_lo": 0.0,
+      "ci_hi": 1.0,
+      "bin_n": 0
+    },
+    "evidence_confidence": {
+      "score": 0.8925000000000001,
+      "components": {
+        "coverage": {
+          "bureau_score": 0.27,
+          "existing_emi": 0.18000000000000002,
+          "monthly_income": 0.315,
+          "tenure_months": 0.1275
+        },
+        "coverage_weighted_reliability": 0.8925000000000001,
+        "conflict_penalty": 0.0,
+        "ambiguity_penalty": 0.0,
+        "missing_penalty": 0.0
+      }
+    },
+    "decision": {
+      "label": "REJECT",
+      "reasons": [
+        {
+          "code": "POLICY_HARD_FAIL",
+          "text": "Policy rule bureau_score failed: bureau_score is 635, and the rule requires bureau_score >= 650.",
+          "refs": [
+            "policy.bureau_score"
+          ]
+        }
+      ],
+      "thresholds": {
+        "theta_reject": 0.5,
+        "theta_approve": 0.8,
+        "c_min": 0.6,
+        "ambiguity_margin": 0.1
+      }
+    },
+    "llm_calls": [
+      {
+        "cache_id": "ed579841da409ea91e55a859ac3a069806fe3b9628e79b9658587ddde370e4ac",
+        "purpose": "explain_decision",
+        "response_hash": "f1fc91bd0c19486512ca5cdb50333cf94c07107a5884636fe33a7e502e5842dd"
+      }
+    ],
+    "explanation": {
+      "text": "Decision: reject. Policy rule bureau_score failed: bureau_score is 635, and the rule requires bureau_score >= 650.",
+      "validated": true
+    }
+  },
+  "decision_hash": "1dedb7c5962379b26632e3ae799ffef7ee973a8879c503be96ca46d3d2e1c865",
+  "integrity": {
+    "seq": 5,
+    "prev_hash": "73c029ca1f585bea3d828e2bf4416fe2a5f3b40cc1457c0b70afd16ed983d06b",
+    "hash": "1a0575cb730598059afbc245ffa37bbf9964f41da33463793097955edd347d0b"
+  }
+}

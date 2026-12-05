@@ -1,0 +1,309 @@
+{
+  "h_metrics": {
+    "v0": {
+      "n": 6,
+      "ece": 0.41205816118359867,
+      "adaptive_ece": 0.45082309619214395,
+      "brier": 0.2988823833205318,
+      "log_loss": 0.8031293028175854,
+      "auc": 0.5,
+      "unscored": 0,
+      "rates": {
+        "n": 6,
+        "approval": {
+          "numerator": 1,
+          "denominator": 6,
+          "value": 0.16666666666666666
+        },
+        "referral": {
+          "numerator": 2,
+          "denominator": 6,
+          "value": 0.3333333333333333
+        },
+        "rejection": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5
+        },
+        "bad_approval": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "good_rejection": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333333333333333
+        }
+      }
+    },
+    "v1": {
+      "n": 6,
+      "ece": 0.41205816118359867,
+      "adaptive_ece": 0.45082309619214395,
+      "brier": 0.2988823833205318,
+      "log_loss": 0.8031293028175854,
+      "auc": 0.5,
+      "unscored": 0,
+      "rates": {
+        "n": 6,
+        "approval": {
+          "numerator": 1,
+          "denominator": 6,
+          "value": 0.16666666666666666
+        },
+        "referral": {
+          "numerator": 2,
+          "denominator": 6,
+          "value": 0.3333333333333333
+        },
+        "rejection": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5
+        },
+        "bad_approval": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "good_rejection": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333333333333333
+        }
+      }
+    },
+    "calibration_only": {
+      "n": 6,
+      "ece": 0.41205816118359867,
+      "adaptive_ece": 0.45082309619214395,
+      "brier": 0.2988823833205318,
+      "log_loss": 0.8031293028175854,
+      "auc": 0.5,
+      "unscored": 0,
+      "rates": {
+        "n": 6,
+        "approval": {
+          "numerator": 1,
+          "denominator": 6,
+          "value": 0.16666666666666666
+        },
+        "referral": {
+          "numerator": 2,
+          "denominator": 6,
+          "value": 0.3333333333333333
+        },
+        "rejection": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5
+        },
+        "bad_approval": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "good_rejection": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333333333333333
+        }
+      }
+    },
+    "reliability_only": {
+      "n": 6,
+      "ece": 0.41205816118359867,
+      "adaptive_ece": 0.45082309619214395,
+      "brier": 0.2988823833205318,
+      "log_loss": 0.8031293028175854,
+      "auc": 0.5,
+      "unscored": 0,
+      "rates": {
+        "n": 6,
+        "approval": {
+          "numerator": 1,
+          "denominator": 6,
+          "value": 0.16666666666666666
+        },
+        "referral": {
+          "numerator": 2,
+          "denominator": 6,
+          "value": 0.3333333333333333
+        },
+        "rejection": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5
+        },
+        "bad_approval": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "good_rejection": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333333333333333
+        }
+      }
+    }
+  },
+  "h_diffs": {
+    "v1": {
+      "n": 6,
+      "ece": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      },
+      "adaptive_ece": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      },
+      "brier": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      }
+    },
+    "calibration_only": {
+      "n": 6,
+      "ece": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      },
+      "adaptive_ece": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      },
+      "brier": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      }
+    },
+    "reliability_only": {
+      "n": 6,
+      "ece": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      },
+      "adaptive_ece": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      },
+      "brier": {
+        "point": 0.0,
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "resamples": 20,
+        "excludes_zero": false
+      }
+    }
+  },
+  "wow_pair": {
+    "old_version": "v0",
+    "new_version": "v1",
+    "max_distance": 1.0,
+    "approved_and_defaulted": 0,
+    "attributed_to_evidence": 0,
+    "defaulted_and_caught": 2,
+    "pair": null,
+    "reason": "No applicant approved under the old version defaulted.",
+    "best_candidate": null
+  },
+  "diagnostics": {
+    "v0": {
+      "S": {
+        "n": 12,
+        "ece": 0.13716356178637687,
+        "adaptive_ece": 0.09753450717674451,
+        "brier": 0.07827101258480368,
+        "log_loss": 0.25975361881513254,
+        "auc": 0.95,
+        "mean_predicted": 0.8355462717291741,
+        "share_repaid": 0.8333333333333334
+      },
+      "L": {
+        "n": 10,
+        "ece": 0.12073915597190236,
+        "adaptive_ece": 0.12073915597190238,
+        "brier": 0.020671594504998385,
+        "log_loss": 0.13297393236816374,
+        "auc": null,
+        "mean_predicted": 0.8792608440280976,
+        "share_repaid": 1.0
+      },
+      "H": {
+        "n": 6,
+        "ece": 0.41205816118359867,
+        "adaptive_ece": 0.45082309619214395,
+        "brier": 0.2988823833205318,
+        "log_loss": 0.8031293028175854,
+        "auc": 0.5,
+        "mean_predicted": 0.747418504670641,
+        "share_repaid": 0.6666666666666666
+      }
+    },
+    "v1_on_learning_cohort": {
+      "n": 10,
+      "ece": 0.12073915597190236,
+      "adaptive_ece": 0.12073915597190238,
+      "brier": 0.020671594504998385,
+      "log_loss": 0.13297393236816374,
+      "auc": null,
+      "mean_predicted": 0.8792608440280976,
+      "share_repaid": 1.0
+    },
+    "calibration_cross_validation": {
+      "folds": 5,
+      "raw": {
+        "n": 10,
+        "ece": 0.12073915597190236,
+        "adaptive_ece": 0.12073915597190238,
+        "brier": 0.020671594504998385,
+        "log_loss": 0.13297393236816374,
+        "auc": null
+      },
+      "fitted": {
+        "n": 10,
+        "ece": 0.12073915597190236,
+        "adaptive_ece": 0.12073915597190238,
+        "brier": 0.020671594504998385,
+        "log_loss": 0.13297393236816374,
+        "auc": null
+      }
+    }
+  }
+}

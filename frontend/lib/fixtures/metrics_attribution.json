@@ -1,0 +1,53 @@
+{
+  "outcomes": 10,
+  "misses": {
+    "numerator": 0,
+    "denominator": 10,
+    "value": 0.0
+  },
+  "defaulted_despite_high_probability": 0,
+  "repaid_despite_low_probability": 0,
+  "by_class": [
+    {
+      "attribution_class": "IRREDUCIBLE_RISK",
+      "share": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    {
+      "attribution_class": "MISSING_VERIFICATION",
+      "share": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    {
+      "attribution_class": "CONFLICT_MISRESOLVED",
+      "share": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    {
+      "attribution_class": "STALE_OR_NOISY_SOURCE",
+      "share": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    {
+      "attribution_class": "UNRELIABLE_SOURCE_USED",
+      "share": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    }
+  ],
+  "by_culprit": []
+}

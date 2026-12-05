@@ -21,6 +21,7 @@ from app.models.events import EventType
 from app.models.trace import DecisionLabel, DecisionTrace, ReplayResult
 from app.report import format_report, format_wow_pair
 from app.services.bootstrap import ensure_v0
+from app.services.contract import export_contract
 from app.services.decisions import (
     ApplicationConflictError,
     ApplicationNotFoundError,
@@ -161,6 +162,26 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     _add_location_arguments(wow_pair)
+
+    export = subparsers.add_parser(
+        "export-contract",
+        help=(
+            "write docs/openapi.json and docs/fixtures/*.json from a seeded demo database, "
+            "and copy the fixtures into frontend/lib/fixtures/"
+        ),
+    )
+    export.add_argument(
+        "--docs-dir",
+        type=Path,
+        default=None,
+        help="directory for openapi.json and fixtures/ (default: <repo>/docs)",
+    )
+    export.add_argument(
+        "--frontend-fixtures",
+        type=Path,
+        default=None,
+        help="copy fixtures here (default: <repo>/frontend/lib/fixtures)",
+    )
 
     for name, phase in PENDING_COMMANDS.items():
         subparsers.add_parser(name, help=f"not implemented until Phase {phase}")
@@ -545,10 +566,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_report(args.results, args.data_dir)
     if args.command == "wow-pair":
         return run_wow_pair(args.data_dir, args.db)
+    if args.command == "export-contract":
+        return run_export_contract(args.docs_dir, args.frontend_fixtures)
 
     phase = PENDING_COMMANDS[args.command]
     print(f"'{args.command}' is not implemented until Phase {phase}.", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED
+
+
+def run_export_contract(docs_dir: Path | None, frontend_fixtures: Path | None) -> int:
+    try:
+        written = export_contract(docs_dir=docs_dir, frontend_fixtures_dir=frontend_fixtures)
+    except (OSError, StoreError, ValueError, PolicyPackError) as error:
+        print(error, file=sys.stderr)
+        return EXIT_FAILED
+    openapi = written.get("openapi")
+    fixtures = [
+        path for key, path in written.items() if not key.startswith("frontend") and key != "openapi"
+    ]
+    print(f"Wrote {openapi}")
+    print(f"Wrote {len(fixtures)} fixtures under {(docs_dir or REPO_ROOT / 'docs') / 'fixtures'}")
+    frontend = frontend_fixtures or REPO_ROOT / "frontend" / "lib" / "fixtures"
+    print(f"Copied fixtures to {frontend}")
+    return EXIT_OK
 
 
 if __name__ == "__main__":
