@@ -10,13 +10,17 @@ application and the claims only; the ground truth and the outcome in the same fi
 dropped here and go no further.
 """
 
+from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.audit.store import DuplicateEventError, EventStore, SqliteEventStore
-from app.config import get_settings
+from app.config import Settings, get_settings
+from app.engine.counterfactual import CounterfactualResult, find_counterfactuals
 from app.engine.pipeline import assemble_trace, run_pipeline, trace_id_for
 from app.engine.replay import replay_trace
 from app.llm.cache import CachedLLM, LLMCache, MemoryLLMCache, StoreLLMCache
@@ -26,7 +30,15 @@ from app.llm.extract import extract_claims, merge_claims
 from app.llm.nli import judge_employment
 from app.models.application import Application
 from app.models.claim import Claim
-from app.models.events import ApplicationReceived, Event, EventType
+from app.models.events import (
+    ApplicationReceived,
+    AttributionComputed,
+    Event,
+    EventType,
+    OutcomeRecorded,
+    VerificationRecorded,
+)
+from app.models.learning import Attribution, Outcome, VerificationReason
 from app.models.params import Params
 from app.models.trace import (
     DecisionLabel,
@@ -36,8 +48,8 @@ from app.models.trace import (
     ReplayDifference,
     ReplayResult,
 )
-from app.services.bootstrap import active_params, load_params
-from app.sim.cohorts import COHORTS, load_cohort
+from app.services.bootstrap import active_params, ensure_v0, load_params
+from app.sim.cohorts import COHORTS, cohort_of, load_cohort
 
 
 class EngineInput(NamedTuple):
@@ -197,6 +209,183 @@ def list_decisions(
     return store.list_decisions(
         limit=limit, offset=offset, label=label, params_version=params_version
     )
+
+
+class DecisionListItem(BaseModel):
+    """One row of `GET /api/decisions` (API shape from the phase contract)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    trace_id: str
+    application_id: str
+    label: DecisionLabel
+    p_cal: float | None
+    evidence_confidence: float
+    has_conflict: bool
+    has_missing: bool
+    ambiguous: bool
+    params_version: str
+
+
+class DecisionListPage(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    items: tuple[DecisionListItem, ...]
+    total: int = Field(ge=0)
+
+
+class DecisionDetail(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    trace: DecisionTrace
+    outcome: Outcome | None
+    verification: dict[str, Any] | None
+    attribution: Attribution | None
+
+
+class CohortRunResult(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    decided: int = Field(ge=0)
+    by_label: dict[str, int]
+
+
+def list_decisions_page(
+    store: EventStore,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+    label: DecisionLabel | None = None,
+    conflict: bool | None = None,
+    low_confidence: bool | None = None,
+    cohort: str | None = None,
+    params_version: str | None = None,
+    q: str | None = None,
+) -> DecisionListPage:
+    """Filter and paginate stored decisions for the API list endpoint."""
+    if limit < 1 or limit > 200:
+        raise ValueError("limit must be between 1 and 200")
+    if offset < 0:
+        raise ValueError("offset must not be negative")
+
+    # Pull a wide window then filter in memory (demo-sized logs).
+    summaries = store.list_decisions(
+        limit=10_000, offset=0, label=label, params_version=params_version
+    )
+    c_min_by_version: dict[str, float] = {}
+    filtered: list[DecisionSummary] = []
+    needle = q.strip().lower() if q else None
+    for summary in summaries:
+        if conflict is True and summary.conflicts == 0:
+            continue
+        if conflict is False and summary.conflicts > 0:
+            continue
+        if low_confidence is not None:
+            if summary.params_version not in c_min_by_version:
+                try:
+                    c_min_by_version[summary.params_version] = load_params(
+                        store, summary.params_version
+                    ).thresholds.c_min
+                except Exception:
+                    c_min_by_version[summary.params_version] = 0.60
+            is_low = summary.confidence < c_min_by_version[summary.params_version]
+            if low_confidence and not is_low:
+                continue
+            if not low_confidence and is_low:
+                continue
+        if cohort is not None and cohort_of(summary.application_id) != cohort:
+            continue
+        if (
+            needle
+            and needle not in summary.application_id.lower()
+            and needle not in summary.trace_id
+        ):
+            continue
+        filtered.append(summary)
+
+    page = filtered[offset : offset + limit]
+    items = tuple(
+        DecisionListItem(
+            trace_id=item.trace_id,
+            application_id=item.application_id,
+            label=item.label,
+            p_cal=item.p_cal,
+            evidence_confidence=item.confidence,
+            has_conflict=item.conflicts > 0,
+            has_missing=item.missing > 0,
+            ambiguous=item.ambiguous,
+            params_version=item.params_version,
+        )
+        for item in page
+    )
+    return DecisionListPage(items=items, total=len(filtered))
+
+
+def get_decision_detail(store: EventStore, trace_id: str) -> DecisionDetail:
+    """Trace plus linked outcome, verification and attribution when they exist (D18)."""
+    trace = get_trace(store, trace_id)
+    outcome_event = store.find(EventType.OUTCOME_RECORDED, trace.application_id)
+    outcome = (
+        OutcomeRecorded.model_validate(outcome_event.payload).outcome
+        if outcome_event is not None
+        else None
+    )
+    verification_payload = None
+    for reason in VerificationReason:
+        key = f"{trace.application_id}|{reason.value}"
+        event = store.find(EventType.VERIFICATION_RECORDED, key)
+        if event is not None:
+            verification_payload = VerificationRecorded.model_validate(event.payload).model_dump(
+                mode="json"
+            )
+            break
+    attribution_event = store.find(EventType.ATTRIBUTION_COMPUTED, trace_id)
+    attribution = (
+        AttributionComputed.model_validate(attribution_event.payload).attribution
+        if attribution_event is not None
+        else None
+    )
+    return DecisionDetail(
+        trace=trace,
+        outcome=outcome,
+        verification=verification_payload,
+        attribution=attribution,
+    )
+
+
+def run_cohort_decisions(
+    store: EventStore,
+    settings: Settings,
+    cohort: str,
+    params_version: str | None = None,
+    *,
+    llm: LLMClient | None = None,
+    now: datetime | None = None,
+) -> CohortRunResult:
+    """Submit and decide every applicant of a generated cohort under one params version."""
+    ensure_v0(store, settings, now=now)
+    inputs = load_engine_inputs(settings.cohorts_dir, cohort)
+    moment = now or _utc_now()
+    labels: list[DecisionLabel] = []
+    for item in inputs:
+        submit_application(store, item.application, item.claims, now=moment)
+        trace = run_decision(
+            store,
+            item.application.application_id,
+            params_version=params_version,
+            now=moment,
+            llm=llm,
+        )
+        labels.append(trace.stages.decision.label)
+    counts = Counter(label.value for label in labels)
+    return CohortRunResult(decided=len(labels), by_label=dict(counts))
+
+
+def counterfactuals_for_trace(store: EventStore, trace_id: str) -> CounterfactualResult:
+    """Counterfactual search for a stored decision under the params it used."""
+    trace = get_trace(store, trace_id)
+    params = load_params(store, trace.params_version)
+    return find_counterfactuals(trace, params)
 
 
 def replay(store: EventStore, trace_id: str, *, llm: LLMClient | None = None) -> ReplayResult:

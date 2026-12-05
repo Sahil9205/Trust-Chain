@@ -24,6 +24,7 @@ from app.models.trace import DecisionTrace
 from app.services.bootstrap import build_params_v0, train_risk_model
 from app.services.decisions import decide
 from app.sim.cohorts import COHORTS, CohortRecord, build_cohort, save_cohort
+from tests.api.helpers import api_settings
 
 if TYPE_CHECKING:
     from app.services.experiment import ExperimentResult
@@ -233,6 +234,20 @@ def rohan() -> tuple[Application, tuple[Claim, ...]]:
 def store(tmp_path: Path) -> SqliteEventStore:
     """An empty audit log in its own temporary database file."""
     return SqliteEventStore(tmp_path / "audit.db")
+
+
+@pytest.fixture
+def tmp_api(
+    tmp_path: Path, clean_env: None
+) -> Iterator[tuple[Settings, TestClient, SqliteEventStore]]:
+    """Isolated settings, HTTP client and store for route tests (tiny S/L/H cohorts)."""
+    from tests.api.helpers import seed_tiny_cohorts
+
+    settings = api_settings(tmp_path)
+    seed_tiny_cohorts(settings, size_s=12, size_l=8, size_h=4)
+    store = SqliteEventStore(settings.db_path)
+    with TestClient(create_app(settings)) as client:
+        yield settings, client, store
 
 
 @pytest.fixture
