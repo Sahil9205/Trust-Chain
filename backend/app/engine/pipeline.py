@@ -166,6 +166,7 @@ STAGES = (
     ("stage_11_confidence", _confidence),
     ("stage_12_decide", _decide),
 )
+RISK_STAGE = "stage_09_risk"
 
 
 @lru_cache(maxsize=1)
@@ -185,14 +186,11 @@ def _compiled_graph() -> Any:
     return builder.compile()
 
 
-def run_pipeline(
+def _initial_state(
     application: Application, claims: Sequence[Claim], params: Params
-) -> DeterministicStages:
-    """Run stages 1 to 12 and return their outputs.
-
-    The claims must all belong to `application` and have distinct ids (one claim per
-    source and attribute); anything else is a caller error and raises `ValueError`.
-    """
+) -> PipelineState:
+    """The checked inputs of a run. The claims must all belong to `application` and have
+    distinct ids (one claim per source and attribute); anything else is a caller error."""
     claims = tuple(claims)
     foreign = [claim.id for claim in claims if claim.application_id != application.application_id]
     if foreign:
@@ -202,17 +200,59 @@ def run_pipeline(
     ids = [claim.id for claim in claims]
     if len(set(ids)) != len(ids):
         raise ValueError("two claims have the same id: a source may state an attribute only once")
-
-    initial: PipelineState = {
+    return {
         "application": application,
         "claims": claims,
         "params": params,
         "domain": domain_pack_for(params.policy_pack),
     }
-    state = _compiled_graph().invoke(initial)
+
+
+def _run_in_order(initial: PipelineState, last_stage: str | None = None) -> Any:
+    """Call the stage functions one after another, without the graph, up to and including
+    `last_stage` (all of them when it is None).
+
+    The graph is a straight line and every node only adds to the state, so this gives the
+    same values as the compiled graph (`test_plain_runner_gives_the_same_stages_as_the_graph`).
+    It exists for bulk work that stores nothing: scoring a cohort again while learning or
+    evaluating, where the graph's bookkeeping would be most of the run time.
+    """
+    state: Any = dict(initial)
+    for name, node in STAGES:
+        state.update(node(state))
+        if name == last_stage:
+            break
+    return state
+
+
+def raw_probability(
+    application: Application, claims: Sequence[Claim], params: Params
+) -> float | None:
+    """The raw probability of repayment (stage 9) and nothing after it. None when a
+    feature of the risk model could not be computed."""
+    state = _run_in_order(_initial_state(application, claims, params), RISK_STAGE)
+    return state["risk"].p_raw
+
+
+def run_pipeline(
+    application: Application,
+    claims: Sequence[Claim],
+    params: Params,
+    *,
+    use_graph: bool = True,
+) -> DeterministicStages:
+    """Run stages 1 to 12 and return their outputs.
+
+    The claims must all belong to `application` and have distinct ids (one claim per
+    source and attribute); anything else is a caller error and raises `ValueError`.
+    With `use_graph=False` the same stage functions are called in the same order without
+    LangGraph: the same result, for bulk evaluation in memory.
+    """
+    initial = _initial_state(application, claims, params)
+    state = _compiled_graph().invoke(initial) if use_graph else _run_in_order(initial)
     return DeterministicStages(
         intake=state["intake"],
-        evidence=claims,
+        evidence=initial["claims"],
         provenance=state["provenance"],
         graph=state["graph"],
         conflicts=state["conflicts"],

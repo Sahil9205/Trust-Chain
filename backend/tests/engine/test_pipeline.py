@@ -5,6 +5,7 @@ import pytest
 from app.engine.pipeline import (
     assemble_trace,
     compute_decision_hash,
+    raw_probability,
     run_pipeline,
     trace_id_for,
 )
@@ -191,6 +192,50 @@ def test_pipeline_20_applicants(trained_params: Params) -> None:
         hard_fail = any(rule.hard and rule.status is RuleStatus.FAIL for rule in stages.policy)
         if hard_fail:
             assert stages.decision.label is DecisionLabel.REJECT
+
+
+def test_plain_runner_gives_the_same_stages_as_the_graph(trained_params: Params) -> None:
+    # The evaluation scores thousands of applicants with the plain runner. Its numbers
+    # are only worth reporting if it decides exactly as the graph the product uses.
+    for record in build_cohort(COHORTS["H"], size=20):
+        plain = run_pipeline(record.application, record.claims, trained_params, use_graph=False)
+        graph = run_pipeline(record.application, record.claims, trained_params)
+
+        assert plain == graph
+        assert compute_decision_hash(plain) == compute_decision_hash(graph)
+
+
+def test_raw_probability_is_the_risk_stage_of_the_full_decision(
+    rohan: Rohan, params_v0: Params
+) -> None:
+    application, claims = rohan
+
+    # The same hand-computed value as in test_rohan: logit 4.6064.
+    assert raw_probability(application, claims, params_v0) == pytest.approx(0.990, abs=1e-3)
+    assert (
+        raw_probability(application, claims, params_v0)
+        == run_pipeline(application, claims, params_v0).risk.p_raw
+    )
+    # Without evidence there is no probability, and none is invented.
+    assert raw_probability(application, (), params_v0) is None
+
+
+def test_raw_probability_follows_the_reliabilities_it_is_given(
+    rohan: Rohan, params_v0: Params
+) -> None:
+    # The learning step re-scores applicants under updated reliabilities. Here the form
+    # is trusted above the employer, so tenure resolves to 36 months instead of 8:
+    # the logit rises by 0.2 * 28 / 30 = 0.1867, to 4.7931.
+    application, claims = rohan
+    form_first = tuple(
+        item.model_copy(update={"alpha": 99.0, "beta": 1.0})
+        if item.source_type is SourceType.SELF_DECLARED
+        else item
+        for item in params_v0.reliabilities
+    )
+    trusting = params_v0.model_copy(update={"reliabilities": form_first})
+
+    assert raw_probability(application, claims, trusting) == pytest.approx(0.99178, abs=1e-4)
 
 
 def test_application_with_no_evidence_is_referred_not_rejected(
