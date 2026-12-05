@@ -3,7 +3,7 @@
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import pytest
 import yaml
@@ -23,7 +23,10 @@ from app.models.policy import PolicyPack
 from app.models.trace import DecisionTrace
 from app.services.bootstrap import build_params_v0, train_risk_model
 from app.services.decisions import decide
-from app.sim.cohorts import COHORTS, CohortRecord, build_cohort
+from app.sim.cohorts import COHORTS, CohortRecord, build_cohort, save_cohort
+
+if TYPE_CHECKING:
+    from app.services.experiment import ExperimentResult
 
 SETTINGS_ENV_VARS = (
     "APP_ENV",
@@ -181,6 +184,46 @@ def rohan_case(
     return application, claims
 
 
+def meera_case(
+    application_id: str = "T-0001",
+    *,
+    income: dict[SourceType, float],
+    tenure: dict[SourceType, float],
+    score: float = 680,
+    emi: float = 8_000,
+) -> tuple[Application, tuple[Claim, ...]]:
+    """An applicant for 200,000 over 36 months at 14% (an EMI of 6,835.5) whose file the
+    test writes: what each source says about income and tenure, the bureau score, and
+    the existing EMI (stated alike by the form and the bureau).
+
+    "Meera" herself earns 40,000 a month, pays 8,000 in existing EMIs, has a bureau score
+    of 680 and 36 months of tenure. Under the hand-written risk model that is an EMI ratio
+    of 0.37089, a loan-to-income of 5, a logit of 2 - 0.7089 - 0.4 + 0 - 0.05 = 0.8411
+    and P(repay) = 0.6987.
+    """
+    application = Application(
+        application_id=application_id,
+        requested_amount=200_000,
+        tenor_months=36,
+        annual_rate=0.14,
+        as_of=AS_OF,
+    )
+
+    def claim(source: SourceType, attribute: Attribute, value: float, age_days: float) -> Claim:
+        return make_claim(
+            source, attribute, value, age_days=age_days, application_id=application_id
+        )
+
+    claims = (
+        *(claim(source, Attribute.MONTHLY_INCOME, value, 0) for source, value in income.items()),
+        *(claim(source, Attribute.TENURE_MONTHS, value, 0) for source, value in tenure.items()),
+        claim(SourceType.SELF_DECLARED, Attribute.EXISTING_EMI, emi, 0),
+        claim(SourceType.BUREAU_API, Attribute.EXISTING_EMI, emi, 5),
+        claim(SourceType.BUREAU_API, Attribute.BUREAU_SCORE, score, 5),
+    )
+    return application, claims
+
+
 @pytest.fixture
 def rohan() -> tuple[Application, tuple[Claim, ...]]:
     return rohan_case()
@@ -211,3 +254,60 @@ def trained_params(cohort_s: list[CohortRecord]) -> Params:
     policy = load_policy_pack(SHIPPED_POLICY_PACK)
     risk_model = train_risk_model(cohort_s, domain_pack_for(policy))
     return build_params_v0(policy, risk_model, AS_OF)
+
+
+SMALL_COHORT_SIZES = {"S": 300, "L": 80, "H": 40}
+SMALL_BOOTSTRAP_RESAMPLES = 40
+# 300 is more outcomes than the reduced cohort L has: the curve must stop at 80.
+SMALL_LEARNING_CURVE_POINTS = (0, 25, 80, 300)
+
+
+class SmallExperiment(NamedTuple):
+    result: "ExperimentResult"
+    store: SqliteEventStore
+    settings: Settings
+    # For every call of `learn` during the run: the application ids of the outcomes and of
+    # the audits it was given.
+    learn_calls: list[tuple[list[str], list[str]]]
+
+
+@pytest.fixture(scope="session")
+def small_experiment(tmp_path_factory: pytest.TempPathFactory) -> SmallExperiment:
+    """The whole experiment on reduced cohorts, from an empty audit log. Run once per test
+    session, with every call of `learn` recorded."""
+    # Imported here: only the tests that ask for the experiment load the learning and
+    # evaluation services.
+    from app.services import evaluation, experiment, learning
+
+    learn = learning.learn  # the real function, before it is replaced below
+    root = tmp_path_factory.mktemp("experiment")
+    for name, size in SMALL_COHORT_SIZES.items():
+        save_cohort(build_cohort(COHORTS[name], size=size), root / "cohorts" / f"{name}.jsonl")
+    settings = Settings(
+        _env_file=None,
+        data_dir=root,
+        db_path=root / "trustchain.db",
+        results_dir=root / "results",
+        policy_pack_path=SHIPPED_POLICY_PACK,
+    )
+    store = SqliteEventStore(settings.db_path)
+    learn_calls: list[tuple[list[str], list[str]]] = []
+
+    def recording_learn(prev_params: Params, shadow_records: Any, audits: Any, **options: Any):
+        learn_calls.append(
+            (
+                [record.application.application_id for record in shadow_records],
+                [audit.application_id for audit in audits],
+            )
+        )
+        return learn(prev_params, shadow_records, audits, **options)
+
+    config = experiment.ExperimentConfig(
+        bootstrap_resamples=SMALL_BOOTSTRAP_RESAMPLES,
+        learning_curve_points=SMALL_LEARNING_CURVE_POINTS,
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        for module in (learning, evaluation, experiment):
+            patch.setattr(module, "learn", recording_learn)
+        result = experiment.run_experiment(store, settings, config)
+    return SmallExperiment(result, store, settings, learn_calls)
