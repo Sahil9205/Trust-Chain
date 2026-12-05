@@ -80,6 +80,17 @@ class SimConfig(BaseModel):
     target_default_rate: float = Field(default=0.15, gt=0, lt=1)
 
 
+# Employment types the NLI judge and the notes generator know about.
+EMPLOYMENT_TYPES: tuple[str, ...] = (
+    "permanent",
+    "contract",
+    "temporary",
+    "intern",
+    "freelance",
+    "consultant",
+)
+
+
 class ApplicantTruth(BaseModel):
     """True attribute values of one applicant. Never passed to the engine."""
 
@@ -89,9 +100,11 @@ class ApplicantTruth(BaseModel):
     tenure_months: int
     bureau_score: int
     existing_emi: float
+    # Free-text attribute used by the NLI judge (D19). Default keeps older cohort files loadable.
+    employment_type: str = "permanent"
 
     def values(self) -> dict[Attribute, float]:
-        """The true value of every attribute, keyed the way claims and features are."""
+        """The true value of every numeric attribute, keyed the way claims and features are."""
         return {
             Attribute.MONTHLY_INCOME: self.monthly_income,
             Attribute.TENURE_MONTHS: float(self.tenure_months),

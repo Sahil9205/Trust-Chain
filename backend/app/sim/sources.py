@@ -101,6 +101,25 @@ class SimulatedSource:
             raw_ref=raw_ref,
         )
 
+    def _text_claim(
+        self,
+        application: Application,
+        attribute: Attribute,
+        text_value: str,
+        raw_ref: str,
+        age_days: int = 0,
+    ) -> Claim:
+        return Claim.create(
+            application_id=application.application_id,
+            attribute=attribute,
+            text_value=text_value,
+            unit=ATTRIBUTE_UNITS[attribute],
+            source_id=self.source_id,
+            source_type=self.source_type,
+            observed_at=application.as_of - timedelta(days=age_days),
+            raw_ref=raw_ref,
+        )
+
     def _jitter(self, value: float, relative_error: float) -> float:
         """`value` with a uniform relative error of at most `relative_error`, in whole rupees."""
         return float(round(value * self._rng.uniform(1 - relative_error, 1 + relative_error)))
