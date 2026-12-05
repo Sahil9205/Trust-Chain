@@ -139,6 +139,26 @@ def test_ambiguity_looks_only_at_the_two_most_reliable_claims(
     assert not conflicts[Attribute.MONTHLY_INCOME].ambiguous
 
 
+def test_conflict_may_be_resolved_to_a_claim_that_contradicts_nobody(
+    loan_domain: LoanDomainPack,
+) -> None:
+    # The slip (90,000) is within 15% of both other claims. The ITR (80,000) and the form
+    # (100,000) are 20% apart and contradict each other. The record lists the two that
+    # contradict; the attribute is still resolved to the most reliable claim, the slip.
+    slip = make_claim(SLIP, Attribute.MONTHLY_INCOME, 90_000)
+    itr = make_claim(ITR, Attribute.MONTHLY_INCOME, 80_000)
+    form = make_claim(SELF, Attribute.MONTHLY_INCOME, 100_000)
+
+    resolution, conflicts = _resolve([(slip, 0.90), (itr, 0.85), (form, 0.60)], loan_domain)
+
+    conflict = conflicts[Attribute.MONTHLY_INCOME]
+    assert conflict.claim_ids == (itr.id, form.id)
+    assert conflict.resolved_to == slip.id
+    assert resolution[Attribute.MONTHLY_INCOME].value == 90_000
+    # The two most reliable claims (slip and ITR) agree, so this is not ambiguous.
+    assert not conflict.ambiguous
+
+
 @pytest.mark.parametrize("employer_first", [True, False])
 def test_equal_reliabilities_are_broken_by_the_fixed_source_order(
     loan_domain: LoanDomainPack, employer_first: bool
