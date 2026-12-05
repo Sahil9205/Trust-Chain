@@ -3,7 +3,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.models.trace import DecisionTrace
+from app.models.trace import DecisionLabel, DecisionSummary, DecisionTrace
+from tests.conftest import AS_OF
 
 
 def _as_data(trace: DecisionTrace) -> dict[str, Any]:
@@ -60,6 +61,22 @@ def test_a_decision_must_give_at_least_one_reason(rohan_trace: DecisionTrace) ->
 
     with pytest.raises(ValidationError, match="reasons"):
         DecisionTrace.model_validate(data)
+
+
+def test_summary_is_derived_from_the_trace(rohan_trace: DecisionTrace) -> None:
+    summary = DecisionSummary.from_trace(rohan_trace, seq=7, created_at=AS_OF)
+
+    # Rohan: referred, one tenure conflict that is not ambiguous, nothing missing.
+    assert (summary.trace_id, summary.application_id, summary.params_version) == (
+        rohan_trace.trace_id,
+        "T-0001",
+        "v0",
+    )
+    assert summary.label is DecisionLabel.REFER_TO_HUMAN
+    assert (summary.conflicts, summary.ambiguous, summary.missing) == (1, False, 0)
+    assert summary.p_cal == pytest.approx(0.990, abs=1e-3)
+    assert summary.confidence == pytest.approx(0.8425)
+    assert (summary.seq, summary.created_at) == (7, AS_OF)
 
 
 @pytest.mark.parametrize("trace_id", ["trc_123", "TRC_0123456789abcdef", "0123456789abcdef"])

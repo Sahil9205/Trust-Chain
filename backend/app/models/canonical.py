@@ -1,11 +1,15 @@
-"""One stable way to turn data into text, so that equal data always has an equal hash.
+"""Stable ways to turn data into text, so that equal data always has an equal hash.
 
-Used for the decision hash (engine) and, from Phase 3, for the audit chain. The rules:
+Both forms sort object keys, use no whitespace, write UTF-8 and reject NaN and infinity
+(JSON cannot write them). They differ in how they write floats, because they answer
+different questions:
 
-- object keys sorted, no whitespace, UTF-8 text;
-- floats written with exactly six decimals, so the last bits of a floating-point result
-  (which may differ between machines or library versions) cannot change a hash;
-- NaN and infinity are rejected, because JSON has no way to write them.
+- `canonical_json` rounds floats to six decimals. It is for results that are computed
+  again and compared (the decision hash): the last bits of a floating-point result may
+  differ between machines or library versions, and must not change the hash.
+- `exact_json` keeps every float exactly. It is for data that is stored and read back
+  (the audit chain): nothing is recomputed there, and changing even the last digit of a
+  stored number must change the hash.
 """
 
 import hashlib
@@ -28,6 +32,21 @@ def canonical_json(value: Any) -> str:
     if isinstance(value, BaseModel):
         value = value.model_dump(mode="json")
     return _encode(value)
+
+
+def exact_json(value: Any) -> str:
+    """JSON text of `value` with every float kept exactly (shortest text that reads back
+    as the same number).
+
+    Accepts a Pydantic model or JSON data as `model_dump(mode="json")` produces it: dict
+    with string keys, list, str, int, float, bool, None. Reading the text back with
+    `json.loads` and writing it again gives the same text.
+    """
+    if isinstance(value, BaseModel):
+        value = value.model_dump(mode="json")
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    )
 
 
 def sha256_hex(text: str) -> str:

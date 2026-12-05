@@ -9,7 +9,7 @@ Every field is described in docs/TRACE_SCHEMA.md.
 """
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
@@ -102,7 +102,9 @@ class ConflictRecord(_TraceModel):
     difference: float = Field(ge=0)
     difference_kind: ToleranceKind
     tolerance: float
-    # Filled in by resolution (stage 6).
+    # Filled in by resolution (stage 6). `resolved_to` is the most reliable claim on the
+    # attribute. It need not be one of `claim_ids`: it may agree with every other claim
+    # while two less reliable ones contradict each other.
     resolved_to: str | None = None
     margin: float | None = None
     ambiguous: bool = False
@@ -289,3 +291,66 @@ class DecisionTrace(_TraceModel):
     # SHA-256 of the canonical JSON of the deterministic stages (intake to decision).
     decision_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     integrity: Integrity | None = None
+
+
+# --- Views of a stored trace ---------------------------------------------------
+
+
+class DecisionSummary(_TraceModel):
+    """One row of the decisions list: what is needed to find and filter decisions without
+    loading every trace. Derived from a stored trace, never a source of truth."""
+
+    trace_id: str
+    # Position of the DECISION_MADE event in the audit log.
+    seq: int = Field(ge=1)
+    application_id: str
+    params_version: str
+    label: DecisionLabel
+    p_cal: Probability | None
+    confidence: Probability
+    conflicts: int = Field(ge=0)
+    ambiguous: bool
+    missing: int = Field(ge=0)
+    # When the decision was recorded (the audit event's timestamp).
+    created_at: AwareDatetime
+
+    @classmethod
+    def from_trace(cls, trace: DecisionTrace, seq: int, created_at: AwareDatetime) -> Self:
+        stages = trace.stages
+        return cls(
+            trace_id=trace.trace_id,
+            seq=seq,
+            application_id=trace.application_id,
+            params_version=trace.params_version,
+            label=stages.decision.label,
+            p_cal=stages.calibration.p_cal,
+            confidence=stages.evidence_confidence.score,
+            conflicts=len(stages.conflicts),
+            ambiguous=any(conflict.ambiguous for conflict in stages.conflicts),
+            missing=len(stages.missing),
+            created_at=created_at,
+        )
+
+
+class ReplayDifference(_TraceModel):
+    """One value that differs between a stored decision and its replay."""
+
+    # The stage the value belongs to, for example "risk".
+    stage: str
+    # Where in the stages, for example "risk.p_raw" or "conflicts[0].margin".
+    path: str
+    # The two values as JSON data. None when one side does not have the field.
+    stored: Any
+    replayed: Any
+
+
+class ReplayResult(_TraceModel):
+    """The outcome of recomputing a stored decision from its recorded inputs."""
+
+    trace_id: str
+    params_version: str
+    # True when the recomputed stages are the same as the stored ones.
+    match: bool
+    stored_hash: str
+    replayed_hash: str
+    diff: tuple[ReplayDifference, ...] = ()

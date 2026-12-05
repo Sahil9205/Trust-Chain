@@ -16,7 +16,6 @@ TESTS = BACKEND / "tests"
 # module path relative to app/ -> why it has no test file of its own
 EXEMPT: dict[str, str] = {
     "api/deps.py": "one-line lookup of app.state; exercised by every route test",
-    "models/events.py": "data declaration only until Phase 3 adds the hash chain around it",
 }
 
 

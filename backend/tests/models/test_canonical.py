@@ -1,11 +1,12 @@
 import hashlib
+import json
 import math
 from enum import StrEnum
 
 import pytest
 from pydantic import BaseModel
 
-from app.models.canonical import canonical_hash, canonical_json, sha256_hex
+from app.models.canonical import canonical_hash, canonical_json, exact_json, sha256_hex
 
 
 class _Colour(StrEnum):
@@ -65,6 +66,35 @@ def test_models_tuples_and_enums_are_accepted() -> None:
 def test_data_that_json_cannot_represent_is_rejected(value: object) -> None:
     with pytest.raises(TypeError):
         canonical_json(value)
+
+
+def test_exact_json_keeps_every_digit_of_a_float() -> None:
+    # The audit chain hashes this form. With the six-decimal form, changing a stored
+    # number in its seventh decimal would go unnoticed.
+    assert exact_json({"p": 0.1 + 0.2}) == '{"p":0.30000000000000004}'
+    assert exact_json(0.9494951) != exact_json(0.9494954)
+    assert canonical_json(0.9494951) == canonical_json(0.9494954)
+
+
+def test_exact_json_is_sorted_compact_and_utf8() -> None:
+    text = exact_json({"b": [1, 2.5, True, None], "a": {"note": "₹80,000", "n": 36}})
+
+    assert text == '{"a":{"n":36,"note":"₹80,000"},"b":[1,2.5,true,null]}'
+
+
+def test_exact_json_reads_back_to_the_same_text() -> None:
+    # The store writes this text, reads it back and hashes it again when verifying.
+    point = _Point(y=1 / 3, x=2, colour=_Colour.RED)
+    text = exact_json({"point": point.model_dump(mode="json"), "values": [1e-7, 1e22, -0.0]})
+
+    assert exact_json(json.loads(text)) == text
+    assert exact_json(point) == exact_json(point.model_dump(mode="json"))
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf])
+def test_exact_json_rejects_non_finite_numbers(value: float) -> None:
+    with pytest.raises(ValueError):
+        exact_json({"p": value})
 
 
 def test_hash_is_sha256_of_the_canonical_text() -> None:
