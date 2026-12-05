@@ -1,0 +1,1842 @@
+{
+  "meta": {
+    "generated_at": "2026-12-05T11:12:09.903660Z",
+    "duration_seconds": 114.1,
+    "code_commit": "eecf841a0a11a2ccf027d54eaa6d985f2b1a7678",
+    "code_dirty": true,
+    "cohort_seeds": {
+      "S": 5011,
+      "L": 5023,
+      "H": 5039
+    },
+    "cohort_sizes": {
+      "S": 800,
+      "L": 300,
+      "H": 300
+    },
+    "audit_seed": 5059,
+    "audit_share": 0.3,
+    "bootstrap_seed": 5077,
+    "bootstrap_resamples": 1000,
+    "learning_curve_points": [
+      0,
+      25,
+      50,
+      100,
+      200,
+      300
+    ],
+    "miss_high": 0.7,
+    "miss_low": 0.3,
+    "attribution_min_improvement": 0.05,
+    "events_in_log": 1962,
+    "caveat": "Every applicant, evidence source and outcome is synthetic, produced by the simulator in app/sim. Cohort L was decided in shadow mode: the outcome of every applicant is observed whatever the decision was, which a lender does not see for applicants it rejects. The numbers describe this simulator, not a real loan portfolio."
+  },
+  "cohorts": {
+    "S": {
+      "name": "S",
+      "purpose": "history",
+      "seed": 5011,
+      "size": 800,
+      "repaid": 680,
+      "defaulted": 120,
+      "default_rate": 0.15
+    },
+    "L": {
+      "name": "L",
+      "purpose": "learning",
+      "seed": 5023,
+      "size": 300,
+      "repaid": 260,
+      "defaulted": 40,
+      "default_rate": 0.13333333333333333
+    },
+    "H": {
+      "name": "H",
+      "purpose": "held-out evaluation",
+      "seed": 5039,
+      "size": 300,
+      "repaid": 259,
+      "defaulted": 41,
+      "default_rate": 0.13666666666666666
+    }
+  },
+  "params": {
+    "v0": {
+      "version": "v0",
+      "parent_version": null,
+      "created_at": "2026-12-05T11:10:15.996449Z",
+      "seq": 1,
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "alpha": 9.0,
+          "beta": 0.9999999999999998,
+          "mean": 0.9,
+          "ci_lo": 0.6637328831200572,
+          "ci_hi": 0.9971908632534008
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "alpha": 9.0,
+          "beta": 0.9999999999999998,
+          "mean": 0.9,
+          "ci_lo": 0.6637328831200572,
+          "ci_hi": 0.9971908632534008
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "alpha": 9.0,
+          "beta": 0.9999999999999998,
+          "mean": 0.9,
+          "ci_lo": 0.6637328831200572,
+          "ci_hi": 0.9971908632534008
+        }
+      ],
+      "calibration": {
+        "method": "identity",
+        "outcomes": 0,
+        "repaid": 0,
+        "knots": [],
+        "bins": []
+      },
+      "thresholds": {
+        "theta_reject": 0.5,
+        "theta_approve": 0.8,
+        "c_min": 0.6,
+        "ambiguity_margin": 0.1
+      }
+    },
+    "v1": {
+      "version": "v1",
+      "parent_version": "v0",
+      "created_at": "2026-12-05T11:11:11.736190Z",
+      "seq": 1062,
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "alpha": 71.0,
+          "beta": 29.0,
+          "mean": 0.71,
+          "ci_lo": 0.6177836016306721,
+          "ci_hi": 0.7942614069282845
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "alpha": 70.0,
+          "beta": 30.0,
+          "mean": 0.7,
+          "ci_lo": 0.6070912730152385,
+          "ci_hi": 0.7853320070320131
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "alpha": 80.0,
+          "beta": 20.0,
+          "mean": 0.8,
+          "ci_lo": 0.7166323707829256,
+          "ci_hi": 0.8720152673907363
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "alpha": 82.0,
+          "beta": 9.0,
+          "mean": 0.9010989010989011,
+          "ci_lo": 0.8323467791258626,
+          "ci_hi": 0.9532446847258357
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "alpha": 44.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.967391304347826,
+          "ci_lo": 0.9008115204751912,
+          "ci_hi": 0.9975917186810626
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "alpha": 61.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.9761904761904762,
+          "ci_lo": 0.927095644111703,
+          "ci_hi": 0.9982541706151516
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "alpha": 93.0,
+          "beta": 7.0,
+          "mean": 0.93,
+          "ci_lo": 0.8727431591698032,
+          "ci_hi": 0.9711009152244586
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "alpha": 95.0,
+          "beta": 5.0,
+          "mean": 0.95,
+          "ci_lo": 0.8997720934312505,
+          "ci_hi": 0.9834000886701565
+        }
+      ],
+      "calibration": {
+        "method": "isotonic",
+        "outcomes": 300,
+        "repaid": 260,
+        "knots": [
+          [
+            0.1833806063727038,
+            0.5
+          ],
+          [
+            0.35388674610457743,
+            0.5
+          ],
+          [
+            0.4214885564170476,
+            0.75
+          ],
+          [
+            0.8142659690565563,
+            0.75
+          ],
+          [
+            0.8146497478077439,
+            0.8505747126436781
+          ],
+          [
+            0.9088307145561224,
+            0.8505747126436781
+          ],
+          [
+            0.9091143264200892,
+            0.9
+          ],
+          [
+            0.9362125839071208,
+            0.9
+          ],
+          [
+            0.9364580453677354,
+            0.9130434782608695
+          ],
+          [
+            0.9485794292019404,
+            0.9130434782608695
+          ],
+          [
+            0.9487332602172088,
+            0.9615384615384616
+          ],
+          [
+            0.958952030597883,
+            0.9615384615384616
+          ],
+          [
+            0.9603070124604971,
+            0.99
+          ],
+          [
+            0.990821534408927,
+            0.99
+          ]
+        ],
+        "bins": [
+          {
+            "above": null,
+            "up_to": 0.6922299839725613,
+            "outcomes": 30,
+            "repaid": 23,
+            "ci_lo": 0.5890361338613268,
+            "ci_hi": 0.8814360041704489
+          },
+          {
+            "above": 0.6922299839725613,
+            "up_to": 0.778305567963109,
+            "outcomes": 30,
+            "repaid": 24,
+            "ci_lo": 0.6252678338934159,
+            "ci_hi": 0.9040578316542489
+          },
+          {
+            "above": 0.778305567963109,
+            "up_to": 0.8405657053735964,
+            "outcomes": 30,
+            "repaid": 22,
+            "ci_lo": 0.5538660656651035,
+            "ci_hi": 0.857771470902475
+          },
+          {
+            "above": 0.8405657053735964,
+            "up_to": 0.8716885360351099,
+            "outcomes": 30,
+            "repaid": 26,
+            "ci_lo": 0.7016641709922027,
+            "ci_hi": 0.9454756737849165
+          },
+          {
+            "above": 0.8716885360351099,
+            "up_to": 0.8955752584967859,
+            "outcomes": 30,
+            "repaid": 26,
+            "ci_lo": 0.7016641709922027,
+            "ci_hi": 0.9454756737849165
+          },
+          {
+            "above": 0.8955752584967859,
+            "up_to": 0.9199037017123545,
+            "outcomes": 30,
+            "repaid": 26,
+            "ci_lo": 0.7016641709922027,
+            "ci_hi": 0.9454756737849165
+          },
+          {
+            "above": 0.9199037017123545,
+            "up_to": 0.9413341324211087,
+            "outcomes": 30,
+            "repaid": 26,
+            "ci_lo": 0.7016641709922027,
+            "ci_hi": 0.9454756737849165
+          },
+          {
+            "above": 0.9413341324211087,
+            "up_to": 0.9544370048768996,
+            "outcomes": 30,
+            "repaid": 28,
+            "ci_lo": 0.7857838428365977,
+            "ci_hi": 0.9795801373122079
+          },
+          {
+            "above": 0.9544370048768996,
+            "up_to": 0.9729131212026998,
+            "outcomes": 30,
+            "repaid": 29,
+            "ci_lo": 0.8329788837697722,
+            "ci_hi": 0.9920890165381453
+          },
+          {
+            "above": 0.9729131212026998,
+            "up_to": null,
+            "outcomes": 30,
+            "repaid": 30,
+            "ci_lo": 0.8878112530776301,
+            "ci_hi": 0.9991836299281533
+          }
+        ]
+      },
+      "thresholds": {
+        "theta_reject": 0.5,
+        "theta_approve": 0.8,
+        "c_min": 0.6,
+        "ambiguity_margin": 0.1
+      }
+    },
+    "diff": {
+      "version": "v1",
+      "parent_version": "v0",
+      "outcomes_used": 300,
+      "audits_used": 90,
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "correct": 65,
+          "wrong": 25,
+          "alpha_before": 6.0,
+          "beta_before": 4.0,
+          "alpha_after": 71.0,
+          "beta_after": 29.0,
+          "mean_before": 0.6,
+          "mean_after": 0.71
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "correct": 64,
+          "wrong": 26,
+          "alpha_before": 6.0,
+          "beta_before": 4.0,
+          "alpha_after": 70.0,
+          "beta_after": 30.0,
+          "mean_before": 0.6,
+          "mean_after": 0.7
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "correct": 74,
+          "wrong": 16,
+          "alpha_before": 6.0,
+          "beta_before": 4.0,
+          "alpha_after": 80.0,
+          "beta_after": 20.0,
+          "mean_before": 0.6,
+          "mean_after": 0.8
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "correct": 73,
+          "wrong": 8,
+          "alpha_before": 9.0,
+          "beta_before": 0.9999999999999998,
+          "alpha_after": 82.0,
+          "beta_after": 9.0,
+          "mean_before": 0.9,
+          "mean_after": 0.9010989010989011
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "correct": 36,
+          "wrong": 0,
+          "alpha_before": 8.5,
+          "beta_before": 1.5000000000000002,
+          "alpha_after": 44.5,
+          "beta_after": 1.5000000000000002,
+          "mean_before": 0.85,
+          "mean_after": 0.967391304347826
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "correct": 53,
+          "wrong": 0,
+          "alpha_before": 8.5,
+          "beta_before": 1.5000000000000002,
+          "alpha_after": 61.5,
+          "beta_after": 1.5000000000000002,
+          "mean_before": 0.85,
+          "mean_after": 0.9761904761904762
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "correct": 84,
+          "wrong": 6,
+          "alpha_before": 9.0,
+          "beta_before": 0.9999999999999998,
+          "alpha_after": 93.0,
+          "beta_after": 7.0,
+          "mean_before": 0.9,
+          "mean_after": 0.93
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "correct": 86,
+          "wrong": 4,
+          "alpha_before": 9.0,
+          "beta_before": 0.9999999999999998,
+          "alpha_after": 95.0,
+          "beta_after": 5.0,
+          "mean_before": 0.9,
+          "mean_after": 0.95
+        }
+      ],
+      "calibration_before": "identity",
+      "calibration_after": "isotonic",
+      "calibration_outcomes": 300,
+      "calibration_note": null
+    }
+  },
+  "h_metrics": {
+    "v0": {
+      "n": 300,
+      "ece": 0.03240773697541006,
+      "adaptive_ece": 0.048670526454481604,
+      "brier": 0.09403185793541935,
+      "log_loss": 0.32311730534567384,
+      "auc": 0.7782277050569734,
+      "unscored": 0,
+      "rates": {
+        "n": 300,
+        "approval": {
+          "numerator": 145,
+          "denominator": 300,
+          "value": 0.48333333333333334
+        },
+        "referral": {
+          "numerator": 52,
+          "denominator": 300,
+          "value": 0.17333333333333334
+        },
+        "rejection": {
+          "numerator": 103,
+          "denominator": 300,
+          "value": 0.3433333333333333
+        },
+        "bad_approval": {
+          "numerator": 7,
+          "denominator": 145,
+          "value": 0.04827586206896552
+        },
+        "good_rejection": {
+          "numerator": 75,
+          "denominator": 103,
+          "value": 0.7281553398058253
+        }
+      }
+    },
+    "v1": {
+      "n": 300,
+      "ece": 0.03166903650663046,
+      "adaptive_ece": 0.04030671766605068,
+      "brier": 0.10357492581664414,
+      "log_loss": 0.34859948247570666,
+      "auc": 0.7345795272624541,
+      "unscored": 0,
+      "rates": {
+        "n": 300,
+        "approval": {
+          "numerator": 142,
+          "denominator": 300,
+          "value": 0.47333333333333333
+        },
+        "referral": {
+          "numerator": 58,
+          "denominator": 300,
+          "value": 0.19333333333333333
+        },
+        "rejection": {
+          "numerator": 100,
+          "denominator": 300,
+          "value": 0.3333333333333333
+        },
+        "bad_approval": {
+          "numerator": 7,
+          "denominator": 142,
+          "value": 0.04929577464788732
+        },
+        "good_rejection": {
+          "numerator": 73,
+          "denominator": 100,
+          "value": 0.73
+        }
+      }
+    },
+    "calibration_only": {
+      "n": 300,
+      "ece": 0.046690725386702846,
+      "adaptive_ece": 0.041423268206202235,
+      "brier": 0.10161668782760894,
+      "log_loss": 0.3413732499119054,
+      "auc": 0.7550616818909501,
+      "unscored": 0,
+      "rates": {
+        "n": 300,
+        "approval": {
+          "numerator": 144,
+          "denominator": 300,
+          "value": 0.48
+        },
+        "referral": {
+          "numerator": 53,
+          "denominator": 300,
+          "value": 0.17666666666666667
+        },
+        "rejection": {
+          "numerator": 103,
+          "denominator": 300,
+          "value": 0.3433333333333333
+        },
+        "bad_approval": {
+          "numerator": 7,
+          "denominator": 144,
+          "value": 0.04861111111111111
+        },
+        "good_rejection": {
+          "numerator": 75,
+          "denominator": 103,
+          "value": 0.7281553398058253
+        }
+      }
+    },
+    "reliability_only": {
+      "n": 300,
+      "ece": 0.03585099517176736,
+      "adaptive_ece": 0.05036804709536602,
+      "brier": 0.09463078518266166,
+      "log_loss": 0.3259886487737655,
+      "auc": 0.7701290140314531,
+      "unscored": 0,
+      "rates": {
+        "n": 300,
+        "approval": {
+          "numerator": 143,
+          "denominator": 300,
+          "value": 0.4766666666666667
+        },
+        "referral": {
+          "numerator": 57,
+          "denominator": 300,
+          "value": 0.19
+        },
+        "rejection": {
+          "numerator": 100,
+          "denominator": 300,
+          "value": 0.3333333333333333
+        },
+        "bad_approval": {
+          "numerator": 7,
+          "denominator": 143,
+          "value": 0.04895104895104895
+        },
+        "good_rejection": {
+          "numerator": 73,
+          "denominator": 100,
+          "value": 0.73
+        }
+      }
+    }
+  },
+  "h_diffs": {
+    "v1": {
+      "n": 300,
+      "ece": {
+        "point": -0.0007387004687796003,
+        "mean": -0.004030936339213289,
+        "ci_lo": -0.028218119315115822,
+        "ci_hi": 0.021222697716189974,
+        "resamples": 1000,
+        "excludes_zero": false
+      },
+      "adaptive_ece": {
+        "point": -0.008363808788430925,
+        "mean": -0.004590681277828566,
+        "ci_lo": -0.0398250142995855,
+        "ci_hi": 0.028383202659575918,
+        "resamples": 1000,
+        "excludes_zero": false
+      },
+      "brier": {
+        "point": 0.00954306788122479,
+        "mean": 0.009317014265191766,
+        "ci_lo": 0.002496019735169822,
+        "ci_hi": 0.016246135311991688,
+        "resamples": 1000,
+        "excludes_zero": true
+      }
+    },
+    "calibration_only": {
+      "n": 300,
+      "ece": {
+        "point": 0.014282988411292788,
+        "mean": 0.007082604158552332,
+        "ci_lo": -0.023333953609706047,
+        "ci_hi": 0.04122032325727652,
+        "resamples": 1000,
+        "excludes_zero": false
+      },
+      "adaptive_ece": {
+        "point": -0.007247258248279369,
+        "mean": -0.0019826846108572443,
+        "ci_lo": -0.03529812618052519,
+        "ci_hi": 0.02779099620795684,
+        "resamples": 1000,
+        "excludes_zero": false
+      },
+      "brier": {
+        "point": 0.007584829892189587,
+        "mean": 0.007355034143124894,
+        "ci_lo": 0.0007557501289400242,
+        "ci_hi": 0.013877703500731288,
+        "resamples": 1000,
+        "excludes_zero": true
+      }
+    },
+    "reliability_only": {
+      "n": 300,
+      "ece": {
+        "point": 0.003443258196357303,
+        "mean": 0.002678059786079921,
+        "ci_lo": -0.006243427808994005,
+        "ci_hi": 0.01345438004152418,
+        "resamples": 1000,
+        "excludes_zero": false
+      },
+      "adaptive_ece": {
+        "point": 0.001697520640884416,
+        "mean": 0.003938752730574586,
+        "ci_lo": -0.015157250129421363,
+        "ci_hi": 0.02330990077043078,
+        "resamples": 1000,
+        "excludes_zero": false
+      },
+      "brier": {
+        "point": 0.0005989272472423091,
+        "mean": 0.0006396222452632075,
+        "ci_lo": -0.0015366959677639745,
+        "ci_hi": 0.0029776361539191535,
+        "resamples": 1000,
+        "excludes_zero": false
+      }
+    }
+  },
+  "reliability_diagram": {
+    "v0": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "n": 3,
+        "mean_predicted": 0.2775042639109595,
+        "observed_rate": 0.0
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "n": 2,
+        "mean_predicted": 0.3449467825884163,
+        "observed_rate": 0.0
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "n": 7,
+        "mean_predicted": 0.4715959665685693,
+        "observed_rate": 0.42857142857142855
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "n": 7,
+        "mean_predicted": 0.5541870044690778,
+        "observed_rate": 0.42857142857142855
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "n": 14,
+        "mean_predicted": 0.6585254283414468,
+        "observed_rate": 0.7857142857142857
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "n": 40,
+        "mean_predicted": 0.7575166141212006,
+        "observed_rate": 0.8
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "n": 75,
+        "mean_predicted": 0.8584152563702302,
+        "observed_rate": 0.8933333333333333
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "n": 152,
+        "mean_predicted": 0.9468460442621403,
+        "observed_rate": 0.9407894736842105
+      }
+    ],
+    "v1": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "n": 6,
+        "mean_predicted": 0.5206614148451586,
+        "observed_rate": 0.16666666666666666
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "n": 74,
+        "mean_predicted": 0.75,
+        "observed_rate": 0.7297297297297297
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "n": 79,
+        "mean_predicted": 0.850574712643678,
+        "observed_rate": 0.9113924050632911
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "n": 141,
+        "mean_predicted": 0.9437740763246011,
+        "observed_rate": 0.9361702127659575
+      }
+    ],
+    "calibration_only": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "n": 5,
+        "mean_predicted": 0.5065381883772939,
+        "observed_rate": 0.0
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "n": 79,
+        "mean_predicted": 0.7456027133428925,
+        "observed_rate": 0.7215189873417721
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "n": 117,
+        "mean_predicted": 0.8711310148049368,
+        "observed_rate": 0.9316239316239316
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "n": 99,
+        "mean_predicted": 0.9645882934567018,
+        "observed_rate": 0.9393939393939394
+      }
+    ],
+    "reliability_only": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "n": 1,
+        "mean_predicted": 0.18432047540710994,
+        "observed_rate": 0.0
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "n": 2,
+        "mean_predicted": 0.2726352377761696,
+        "observed_rate": 0.0
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "n": 3,
+        "mean_predicted": 0.3650607384817747,
+        "observed_rate": 0.3333333333333333
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "n": 6,
+        "mean_predicted": 0.4583560288352422,
+        "observed_rate": 0.3333333333333333
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "n": 8,
+        "mean_predicted": 0.5434683776667821,
+        "observed_rate": 0.375
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "n": 12,
+        "mean_predicted": 0.6564350155476623,
+        "observed_rate": 0.8333333333333334
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "n": 42,
+        "mean_predicted": 0.7570358865888162,
+        "observed_rate": 0.8095238095238095
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "n": 74,
+        "mean_predicted": 0.8558915030360237,
+        "observed_rate": 0.8918918918918919
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "n": 152,
+        "mean_predicted": 0.9463246107812349,
+        "observed_rate": 0.9407894736842105
+      }
+    ]
+  },
+  "learning_curve": [
+    {
+      "outcomes": 0,
+      "audits": 0,
+      "calibration": "identity",
+      "ece": {
+        "point": 0.03240773697541006,
+        "mean": 0.04624273520545386,
+        "ci_lo": 0.022847784459521743,
+        "ci_hi": 0.07437839762029551,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.09403185793541935,
+        "mean": 0.09307612930882456,
+        "ci_lo": 0.0688791268545695,
+        "ci_hi": 0.11736276201127821,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.6
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.85
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.85
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.9
+        }
+      ]
+    },
+    {
+      "outcomes": 25,
+      "audits": 4,
+      "calibration": "identity",
+      "ece": {
+        "point": 0.032648623503644225,
+        "mean": 0.04643197919811659,
+        "ci_lo": 0.023032676477039372,
+        "ci_hi": 0.07444496977891042,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.0941230269316817,
+        "mean": 0.09316436105521854,
+        "ci_lo": 0.06895081652864148,
+        "ci_hi": 0.11744523717856095,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.6428571428571429
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.5714285714285714
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.7142857142857143
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9166666666666666
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.8846153846153846
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.875
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9285714285714286
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.9285714285714286
+        }
+      ]
+    },
+    {
+      "outcomes": 50,
+      "audits": 13,
+      "calibration": "isotonic",
+      "ece": {
+        "point": 0.07059451798793102,
+        "mean": 0.07214697893239487,
+        "ci_lo": 0.03897414846253879,
+        "ci_hi": 0.10854222589213695,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.11318740277618489,
+        "mean": 0.11219764992943783,
+        "ci_lo": 0.08804202299783664,
+        "ci_hi": 0.1381535180064224,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.6956521739130435
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.6086956521739131
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.7391304347826086
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9047619047619048
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.90625
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.90625
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9565217391304348
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.9565217391304348
+        }
+      ]
+    },
+    {
+      "outcomes": 100,
+      "audits": 28,
+      "calibration": "isotonic",
+      "ece": {
+        "point": 0.058202185908792115,
+        "mean": 0.06761798453989971,
+        "ci_lo": 0.039098373323840384,
+        "ci_hi": 0.09885218188567466,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.10664691786721589,
+        "mean": 0.10564058244314026,
+        "ci_lo": 0.0820484915189569,
+        "ci_hi": 0.129390269834866,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.6842105263157895
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.6578947368421053
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.7368421052631579
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9411764705882353
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.9285714285714286
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.9423076923076923
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9210526315789473
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.9210526315789473
+        }
+      ]
+    },
+    {
+      "outcomes": 200,
+      "audits": 54,
+      "calibration": "isotonic",
+      "ece": {
+        "point": 0.03633946890956429,
+        "mean": 0.041529262812548214,
+        "ci_lo": 0.012892833291071328,
+        "ci_hi": 0.07348222875377858,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.10738981597238476,
+        "mean": 0.10616999778393343,
+        "ci_lo": 0.08146086303007243,
+        "ci_hi": 0.13197892243606407,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.71875
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.65625
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.8125
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9322033898305084
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.953125
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.9634146341463414
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.9375
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.953125
+        }
+      ]
+    },
+    {
+      "outcomes": 300,
+      "audits": 90,
+      "calibration": "isotonic",
+      "ece": {
+        "point": 0.03166903650663046,
+        "mean": 0.042211798866240574,
+        "ci_lo": 0.018590117558657394,
+        "ci_hi": 0.06847036781863718,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "brier": {
+        "point": 0.10357492581664414,
+        "mean": 0.10239314357401634,
+        "ci_lo": 0.07744426249425224,
+        "ci_hi": 0.1273378745330154,
+        "resamples": 1000,
+        "excludes_zero": true
+      },
+      "reliabilities": [
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "monthly_income",
+          "mean": 0.71
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "tenure_months",
+          "mean": 0.7
+        },
+        {
+          "source_type": "SELF_DECLARED",
+          "attribute": "existing_emi",
+          "mean": 0.8
+        },
+        {
+          "source_type": "SALARY_SLIP",
+          "attribute": "monthly_income",
+          "mean": 0.9010989010989011
+        },
+        {
+          "source_type": "ITR",
+          "attribute": "monthly_income",
+          "mean": 0.967391304347826
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "tenure_months",
+          "mean": 0.9761904761904762
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "bureau_score",
+          "mean": 0.93
+        },
+        {
+          "source_type": "BUREAU_API",
+          "attribute": "existing_emi",
+          "mean": 0.95
+        }
+      ]
+    }
+  ],
+  "attribution": {
+    "outcomes": 300,
+    "misses": {
+      "numerator": 35,
+      "denominator": 300,
+      "value": 0.11666666666666667
+    },
+    "defaulted_despite_high_probability": 34,
+    "repaid_despite_low_probability": 1,
+    "by_class": [
+      {
+        "attribution_class": "IRREDUCIBLE_RISK",
+        "share": {
+          "numerator": 31,
+          "denominator": 35,
+          "value": 0.8857142857142857
+        }
+      },
+      {
+        "attribution_class": "MISSING_VERIFICATION",
+        "share": {
+          "numerator": 3,
+          "denominator": 35,
+          "value": 0.08571428571428572
+        }
+      },
+      {
+        "attribution_class": "CONFLICT_MISRESOLVED",
+        "share": {
+          "numerator": 0,
+          "denominator": 35,
+          "value": 0.0
+        }
+      },
+      {
+        "attribution_class": "STALE_OR_NOISY_SOURCE",
+        "share": {
+          "numerator": 1,
+          "denominator": 35,
+          "value": 0.02857142857142857
+        }
+      },
+      {
+        "attribution_class": "UNRELIABLE_SOURCE_USED",
+        "share": {
+          "numerator": 0,
+          "denominator": 35,
+          "value": 0.0
+        }
+      }
+    ],
+    "by_culprit": [
+      {
+        "attribution_class": "MISSING_VERIFICATION",
+        "attribute": "tenure_months",
+        "source_type": "SELF_DECLARED",
+        "count": 2
+      },
+      {
+        "attribution_class": "MISSING_VERIFICATION",
+        "attribute": "monthly_income",
+        "source_type": "SELF_DECLARED",
+        "count": 1
+      },
+      {
+        "attribution_class": "STALE_OR_NOISY_SOURCE",
+        "attribute": "bureau_score",
+        "source_type": "BUREAU_API",
+        "count": 1
+      }
+    ]
+  },
+  "reliability_history": [
+    {
+      "source_type": "SELF_DECLARED",
+      "attribute": "monthly_income",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 71.0,
+          "beta": 29.0,
+          "mean": 0.71,
+          "ci_lo": 0.6177836016306721,
+          "ci_hi": 0.7942614069282845,
+          "audited_correct": 65,
+          "audited_wrong": 25
+        }
+      ]
+    },
+    {
+      "source_type": "SELF_DECLARED",
+      "attribute": "tenure_months",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 70.0,
+          "beta": 30.0,
+          "mean": 0.7,
+          "ci_lo": 0.6070912730152385,
+          "ci_hi": 0.7853320070320131,
+          "audited_correct": 64,
+          "audited_wrong": 26
+        }
+      ]
+    },
+    {
+      "source_type": "SELF_DECLARED",
+      "attribute": "existing_emi",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 80.0,
+          "beta": 20.0,
+          "mean": 0.8,
+          "ci_lo": 0.7166323707829256,
+          "ci_hi": 0.8720152673907363,
+          "audited_correct": 74,
+          "audited_wrong": 16
+        }
+      ]
+    },
+    {
+      "source_type": "SALARY_SLIP",
+      "attribute": "monthly_income",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 9.0,
+          "beta": 0.9999999999999998,
+          "mean": 0.9,
+          "ci_lo": 0.6637328831200572,
+          "ci_hi": 0.9971908632534008,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 82.0,
+          "beta": 9.0,
+          "mean": 0.9010989010989011,
+          "ci_lo": 0.8323467791258626,
+          "ci_hi": 0.9532446847258357,
+          "audited_correct": 73,
+          "audited_wrong": 8
+        }
+      ]
+    },
+    {
+      "source_type": "ITR",
+      "attribute": "monthly_income",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 44.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.967391304347826,
+          "ci_lo": 0.9008115204751912,
+          "ci_hi": 0.9975917186810626,
+          "audited_correct": 36,
+          "audited_wrong": 0
+        }
+      ]
+    },
+    {
+      "source_type": "EMPLOYER_VERIFICATION",
+      "attribute": "tenure_months",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 61.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.9761904761904762,
+          "ci_lo": 0.927095644111703,
+          "ci_hi": 0.9982541706151516,
+          "audited_correct": 53,
+          "audited_wrong": 0
+        }
+      ]
+    },
+    {
+      "source_type": "BUREAU_API",
+      "attribute": "bureau_score",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 9.0,
+          "beta": 0.9999999999999998,
+          "mean": 0.9,
+          "ci_lo": 0.6637328831200572,
+          "ci_hi": 0.9971908632534008,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 93.0,
+          "beta": 7.0,
+          "mean": 0.93,
+          "ci_lo": 0.8727431591698032,
+          "ci_hi": 0.9711009152244586,
+          "audited_correct": 84,
+          "audited_wrong": 6
+        }
+      ]
+    },
+    {
+      "source_type": "BUREAU_API",
+      "attribute": "existing_emi",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 9.0,
+          "beta": 0.9999999999999998,
+          "mean": 0.9,
+          "ci_lo": 0.6637328831200572,
+          "ci_hi": 0.9971908632534008,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 95.0,
+          "beta": 5.0,
+          "mean": 0.95,
+          "ci_lo": 0.8997720934312505,
+          "ci_hi": 0.9834000886701565,
+          "audited_correct": 86,
+          "audited_wrong": 4
+        }
+      ]
+    }
+  ],
+  "wow_pair": {
+    "old_version": "v0",
+    "new_version": "v1",
+    "max_distance": 1.0,
+    "approved_and_defaulted": 7,
+    "attributed_to_evidence": 0,
+    "defaulted_and_caught": 34,
+    "pair": null,
+    "reason": "7 applicants approved under the old version defaulted, and every one of those misses is attributed to IRREDUCIBLE_RISK: none is an evidence failure.",
+    "best_candidate": {
+      "case_a": {
+        "application_id": "H-0079",
+        "outcome": "DEFAULTED",
+        "old_trace_id": "trc_139b0500092d57ce",
+        "new_trace_id": "trc_ef0403773a3b2855",
+        "old_label": "APPROVE",
+        "new_label": "APPROVE",
+        "old_p_cal": 0.8308698665832702,
+        "new_p_cal": 0.8505747126436781,
+        "true_features": {
+          "total_emi_ratio": 0.39531616434913996,
+          "loan_to_income": 1.2420382165605095,
+          "bureau_score": 701.0,
+          "tenure_months": 24.0
+        }
+      },
+      "case_b": {
+        "application_id": "H-0193",
+        "outcome": "DEFAULTED",
+        "old_trace_id": "trc_df424458e4ee8942",
+        "new_trace_id": "trc_029fb66569ebf132",
+        "old_label": "REFER_TO_HUMAN",
+        "new_label": "REFER_TO_HUMAN",
+        "old_p_cal": 0.7859726699210372,
+        "new_p_cal": 0.75,
+        "true_features": {
+          "total_emi_ratio": 0.33477918425898145,
+          "loan_to_income": 2.127659574468085,
+          "bureau_score": 675.0,
+          "tenure_months": 22.0
+        }
+      },
+      "distance": 0.6551542685345993,
+      "attribution": {
+        "trace_id": "trc_139b0500092d57ce",
+        "application_id": "H-0079",
+        "params_version": "v0",
+        "outcome": "DEFAULTED",
+        "p_used": 0.8308698665832702,
+        "p_oracle": 0.820112974379865,
+        "attribution_class": "IRREDUCIBLE_RISK",
+        "culprit_attribute": null,
+        "culprit_claim_id": null,
+        "culprit_source_type": null,
+        "claim_ids": [],
+        "deltas": [
+          {
+            "attribute": "monthly_income",
+            "resolved_value": 31375.0,
+            "true_value": 31400.0,
+            "p_substituted": 0.8310434744965519,
+            "delta_p": 0.00017360791328169256
+          },
+          {
+            "attribute": "tenure_months",
+            "resolved_value": 24.0,
+            "true_value": 24.0,
+            "p_substituted": 0.8308698665832702,
+            "delta_p": 0.0
+          },
+          {
+            "attribute": "bureau_score",
+            "resolved_value": 704.0,
+            "true_value": 701.0,
+            "p_substituted": 0.8252343701611627,
+            "delta_p": -0.005635496422107478
+          },
+          {
+            "attribute": "existing_emi",
+            "resolved_value": 10795.0,
+            "true_value": 11080.0,
+            "p_substituted": 0.8256968009191717,
+            "delta_p": -0.005173065664098475
+          }
+        ]
+      },
+      "criteria": {
+        "a_approved_by_old_version": true,
+        "a_defaulted": true,
+        "a_attributed_to_evidence": false,
+        "b_defaulted": true,
+        "b_referred_or_rejected_by_new_version": true,
+        "b_similar_to_a": true
+      }
+    }
+  },
+  "diagnostics": {
+    "v0": {
+      "S": {
+        "n": 800,
+        "ece": 0.025470211075520555,
+        "adaptive_ece": 0.024154926405767132,
+        "brier": 0.10940010244859759,
+        "log_loss": 0.3643513568884142,
+        "auc": 0.7574877450980392,
+        "mean_predicted": 0.85831409540112,
+        "share_repaid": 0.85
+      },
+      "L": {
+        "n": 300,
+        "ece": 0.0480367589531153,
+        "adaptive_ece": 0.04747390778899763,
+        "brier": 0.11672946415323397,
+        "log_loss": 0.37864181119131574,
+        "auc": 0.6929807692307692,
+        "mean_predicted": 0.859995129750367,
+        "share_repaid": 0.8666666666666667
+      },
+      "H": {
+        "n": 300,
+        "ece": 0.03240773697541006,
+        "adaptive_ece": 0.048670526454481604,
+        "brier": 0.09403185793541935,
+        "log_loss": 0.32311730534567384,
+        "auc": 0.7782277050569734,
+        "mean_predicted": 0.8550821689047138,
+        "share_repaid": 0.8633333333333333
+      }
+    },
+    "v1_on_learning_cohort": {
+      "n": 300,
+      "ece": 0.0015333333333333186,
+      "adaptive_ece": 0.032369176949986644,
+      "brier": 0.10733232227476004,
+      "log_loss": 0.3510398776527358,
+      "auc": 0.7159134615384616,
+      "mean_predicted": 0.8651333333333334,
+      "share_repaid": 0.8666666666666667
+    },
+    "calibration_cross_validation": {
+      "folds": 5,
+      "raw": {
+        "n": 300,
+        "ece": 0.043598227665417655,
+        "adaptive_ece": 0.051969954446153835,
+        "brier": 0.1176612697828375,
+        "log_loss": 0.38135168152961235,
+        "auc": 0.6861538461538461
+      },
+      "fitted": {
+        "n": 300,
+        "ece": 0.051955346020467155,
+        "adaptive_ece": 0.08172407898756372,
+        "brier": 0.12069602860688419,
+        "log_loss": 0.40208246937379954,
+        "auc": 0.5988461538461538
+      }
+    }
+  }
+}
