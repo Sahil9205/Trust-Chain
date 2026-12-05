@@ -12,7 +12,6 @@ needs both.
 
 from collections.abc import Sequence
 
-from app.models.claim import Attribute
 from app.models.policy import ConfidenceConfig
 from app.models.trace import (
     ConfidenceComponents,
@@ -31,10 +30,11 @@ def score_confidence(
 ) -> EvidenceConfidence:
     """The score and every component it was computed from."""
     reliability = {item.attribute: item.effective_reliability for item in resolution}
-    # An attribute with no claim at all contributes nothing.
+    # Only the weighted (numeric) attributes contribute coverage. Text attributes affect
+    # the score only through conflict / ambiguity penalties.
     coverage = {
-        attribute: config.weights[attribute] * reliability.get(attribute, 0.0)
-        for attribute in Attribute
+        attribute: weight * reliability.get(attribute, 0.0)
+        for attribute, weight in config.weights.items()
     }
     components = ConfidenceComponents(
         coverage=coverage,

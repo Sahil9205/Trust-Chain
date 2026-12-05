@@ -12,7 +12,7 @@ record, so an auditor sees what was set aside and why.
 from collections.abc import Sequence
 
 from app.engine.graph import contradicting_pairs
-from app.models.claim import Attribute, Claim, SourceType
+from app.models.claim import NUMERIC_ATTRIBUTES, Attribute, Claim, SourceType
 from app.models.policy import Thresholds
 from app.models.trace import (
     ClaimProvenance,
@@ -56,11 +56,14 @@ def resolve_attributes(
 
     resolution: list[ResolvedAttribute] = []
     ambiguous: dict[Attribute, bool] = {}
+    winners: dict[Attribute, Claim] = {}
+    margins: dict[Attribute, float | None] = {}
     for attribute in Attribute:
         candidates = sorted((claim for claim in claims if claim.attribute == attribute), key=rank)
         if not candidates:
             continue
         winner = candidates[0]
+        winners[attribute] = winner
         winner_trust = trust[winner.id].effective_reliability
 
         margin: float | None = None
@@ -75,14 +78,26 @@ def resolve_attributes(
             if attribute in in_conflict:
                 method = ResolutionMethod.HIGHEST_RELIABILITY
                 top_two_contradict = frozenset((winner.id, runner_up.id)) in contradicting
-                ambiguous[attribute] = top_two_contradict and margin < thresholds.ambiguity_margin
+                # NLI contradictions are already a firm judgment; only numeric conflicts
+                # can be ambiguous from a thin reliability margin.
+                ambiguous[attribute] = (
+                    attribute in NUMERIC_ATTRIBUTES
+                    and top_two_contradict
+                    and margin < thresholds.ambiguity_margin
+                )
             else:
                 method = ResolutionMethod.AGREEING_SOURCES
+        margins[attribute] = margin
+
+        # Text attributes stay in the conflict list and the evidence; they are not a
+        # resolved number the risk model or policy can read.
+        if attribute not in NUMERIC_ATTRIBUTES:
+            continue
 
         resolution.append(
             ResolvedAttribute(
                 attribute=attribute,
-                value=winner.value,
+                value=winner.numeric_value,
                 resolved_from_claim_id=winner.id,
                 source_type=winner.source_type,
                 effective_reliability=winner_trust,
@@ -91,12 +106,11 @@ def resolve_attributes(
             )
         )
 
-    resolved = {item.attribute: item for item in resolution}
     completed = tuple(
         conflict.model_copy(
             update={
-                "resolved_to": resolved[conflict.attribute].resolved_from_claim_id,
-                "margin": resolved[conflict.attribute].margin,
+                "resolved_to": winners[conflict.attribute].id,
+                "margin": margins[conflict.attribute],
                 "ambiguous": ambiguous[conflict.attribute],
             }
         )

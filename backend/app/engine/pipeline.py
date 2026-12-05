@@ -60,6 +60,8 @@ class PipelineState(TypedDict, total=False):
     claims: tuple[Claim, ...]
     params: Params
     domain: DomainPack
+    # NLI judgments resolved before the run (D23): (claim_id_a, claim_id_b, label).
+    nli_judgments: tuple[tuple[str, str, str], ...]
 
     intake: IntakeResult
     provenance: tuple[ClaimProvenance, ...]
@@ -85,7 +87,9 @@ def _provenance(state: PipelineState) -> dict[str, Any]:
 
 
 def _graph(state: PipelineState) -> dict[str, Any]:
-    return {"graph": build_claim_graph(state["claims"], state["domain"])}
+    return {
+        "graph": build_claim_graph(state["claims"], state["domain"], state.get("nli_judgments", ()))
+    }
 
 
 def _conflicts(state: PipelineState) -> dict[str, Any]:
@@ -187,7 +191,10 @@ def _compiled_graph() -> Any:
 
 
 def _initial_state(
-    application: Application, claims: Sequence[Claim], params: Params
+    application: Application,
+    claims: Sequence[Claim],
+    params: Params,
+    nli_judgments: Sequence[tuple[str, str, str]] = (),
 ) -> PipelineState:
     """The checked inputs of a run. The claims must all belong to `application` and have
     distinct ids (one claim per source and attribute); anything else is a caller error."""
@@ -205,6 +212,7 @@ def _initial_state(
         "claims": claims,
         "params": params,
         "domain": domain_pack_for(params.policy_pack),
+        "nli_judgments": tuple(nli_judgments),
     }
 
 
@@ -239,16 +247,19 @@ def run_pipeline(
     claims: Sequence[Claim],
     params: Params,
     *,
+    nli_judgments: Sequence[tuple[str, str, str]] = (),
     use_graph: bool = True,
 ) -> DeterministicStages:
     """Run stages 1 to 12 and return their outputs.
 
     The claims must all belong to `application` and have distinct ids (one claim per
     source and attribute); anything else is a caller error and raises `ValueError`.
-    With `use_graph=False` the same stage functions are called in the same order without
-    LangGraph: the same result, for bulk evaluation in memory.
+    `nli_judgments` are the cached text-contradiction results (claim_id, claim_id, label),
+    resolved before this run (D23). With `use_graph=False` the same stage functions are
+    called in the same order without LangGraph: the same result, for bulk evaluation in
+    memory.
     """
-    initial = _initial_state(application, claims, params)
+    initial = _initial_state(application, claims, params, nli_judgments)
     state = _compiled_graph().invoke(initial) if use_graph else _run_in_order(initial)
     return DeterministicStages(
         intake=state["intake"],

@@ -7,6 +7,7 @@ from app.engine.calibrate import MIN_OUTCOMES, fit_calibration
 from app.engine.pipeline import raw_probability
 from app.learning.learn import Audit, ShadowRecord, learn, next_version
 from app.models.artifacts import CalibrationArtifact
+from app.models.claim import NUMERIC_ATTRIBUTES
 from app.models.learning import Outcome
 from app.models.params import Params
 from app.sim.cohorts import COHORTS, CohortRecord, build_cohort
@@ -52,11 +53,13 @@ def test_learn_produces_new_version(
     assert v1.thresholds == trained_params.thresholds
     assert v1.policy_pack == trained_params.policy_pack
 
-    # Every claim of every audited applicant is counted once, as correct or as wrong.
+    # Every numeric claim of every audited applicant is counted once, as correct or as
+    # wrong. Text claims (employment_type) have no tolerance and are not scored here.
     audited_claims = Counter(
         (claim.source_type, claim.attribute)
         for record in cohort[: AUDITED * 3 : 3]
         for claim in record.claims
+        if claim.attribute in NUMERIC_ATTRIBUTES
     )
     assert len(audits) == AUDITED
     assert {

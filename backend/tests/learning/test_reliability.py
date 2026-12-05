@@ -48,9 +48,11 @@ def test_reliability_update_counts(params_v0: Params) -> None:
             (SELF, INCOME): 7,  # right for Rohan, wrong for the second
             (SELF, TENURE): 7,  # wrong for Rohan, right for the second
             (SELF, EMI): 7,
+            (SELF, Attribute.EMPLOYMENT_TYPE): 6,  # no text audit: prior unchanged
             (SLIP, INCOME): 10,
             (ITR, INCOME): 8.5,  # no ITR was audited: unchanged
             (EMPLOYER, TENURE): 10.5,  # right both times
+            (EMPLOYER, Attribute.EMPLOYMENT_TYPE): 8.5,  # prior unchanged
             (BUREAU, SCORE): 11,
             (BUREAU, EMI): 10,
         }
@@ -60,9 +62,11 @@ def test_reliability_update_counts(params_v0: Params) -> None:
             (SELF, INCOME): 5,
             (SELF, TENURE): 5,
             (SELF, EMI): 5,
+            (SELF, Attribute.EMPLOYMENT_TYPE): 4,
             (SLIP, INCOME): 2,
             (ITR, INCOME): 1.5,
             (EMPLOYER, TENURE): 1.5,
+            (EMPLOYER, Attribute.EMPLOYMENT_TYPE): 1.5,
             (BUREAU, SCORE): 1,
             (BUREAU, EMI): 2,
         }

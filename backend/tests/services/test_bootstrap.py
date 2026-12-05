@@ -37,7 +37,7 @@ def test_params_v0_from_policy_pack(policy_pack: PolicyPack, risk_model: RiskMod
 
     assert (params.version, params.parent_version, params.created_at) == ("v0", None, AS_OF)
     # One reliability per (source, attribute) the pack declares: 3 + 1 + 1 + 1 + 2.
-    assert len(params.reliabilities) == 8
+    assert len(params.reliabilities) == 10
     for source_type, source in policy_pack.sources.items():
         for attribute in source.attributes:
             reliability = params.reliability_for(source_type, attribute)

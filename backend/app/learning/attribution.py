@@ -28,7 +28,7 @@ from app.engine.calibrate import calibrate
 from app.engine.resolve import resolved_values
 from app.engine.risk import score_risk
 from app.models.application import Application
-from app.models.claim import Attribute, SourceType
+from app.models.claim import NUMERIC_ATTRIBUTES, Attribute, SourceType
 from app.models.learning import AttributeDelta, Attribution, AttributionClass, Outcome
 from app.models.params import Params
 from app.models.trace import DecisionTrace
@@ -75,7 +75,8 @@ def attribute_miss(
             f"trace {trace.trace_id} was decided under params {trace.params_version}, "
             f"not {params.version}"
         )
-    unverified = [attribute.value for attribute in Attribute if attribute not in truth]
+    # Text attributes (employment_type) are not risk inputs and need no numeric truth.
+    unverified = [attribute.value for attribute in NUMERIC_ATTRIBUTES if attribute not in truth]
     if unverified:
         raise ValueError(f"the verification holds no true value for: {unverified}")
 

@@ -19,7 +19,7 @@ import networkx as nx
 
 from app.domain.base import DomainPack
 from app.engine.formatting import format_number
-from app.models.claim import Attribute, Claim
+from app.models.claim import NUMERIC_ATTRIBUTES, Attribute, Claim
 from app.models.evidence import EdgeType, EvidenceEdge
 from app.models.trace import (
     EvidenceGraph,
@@ -30,6 +30,12 @@ from app.models.trace import (
     RuleResult,
     RuleStatus,
 )
+
+# NLI judgment → graph edge. NEUTRAL adds no edge between the pair.
+_NLI_EDGE = {
+    "SUPPORT": EdgeType.SUPPORTS,
+    "CONTRADICT": EdgeType.CONTRADICTS,
+}
 
 
 def resolved_node_id(attribute: Attribute) -> str:
@@ -44,11 +50,17 @@ def missing_node_id(item_id: str) -> str:
     return f"missing_{item_id}"
 
 
-def build_claim_graph(claims: Sequence[Claim], domain: DomainPack) -> EvidenceGraph:
-    """Claim nodes, and one SUPPORTS or CONTRADICTS edge per pair of claims on an attribute.
+def build_claim_graph(
+    claims: Sequence[Claim],
+    domain: DomainPack,
+    nli_judgments: Sequence[tuple[str, str, str]] = (),
+) -> EvidenceGraph:
+    """Claim nodes, and SUPPORTS / CONTRADICTS edges.
 
-    Nodes are in claim order and each edge runs from the earlier claim to the later one, so
-    the same claims always give the same lists.
+    Numeric attributes: one edge per pair, from the pack's tolerance. Text attributes: edges
+    only from the NLI judgments passed in as `(claim_id_a, claim_id_b, SUPPORT|CONTRADICT|
+    NEUTRAL)` (NEUTRAL adds nothing). Nodes are in claim order; each edge runs from the
+    earlier claim to the later one, so the same inputs always give the same lists.
     """
     graph = nx.Graph()
     for claim in claims:
@@ -57,10 +69,30 @@ def build_claim_graph(claims: Sequence[Claim], domain: DomainPack) -> EvidenceGr
         for second in claims[index + 1 :]:
             if first.attribute != second.attribute:
                 continue
-            agree = domain.within_tolerance(first.attribute, first.value, second.value)
+            if first.attribute not in NUMERIC_ATTRIBUTES:
+                continue
+            agree = domain.within_tolerance(
+                first.attribute, first.numeric_value, second.numeric_value
+            )
             graph.add_edge(
                 first.id, second.id, type=EdgeType.SUPPORTS if agree else EdgeType.CONTRADICTS
             )
+
+    by_id = {claim.id: claim for claim in claims}
+    position = {claim.id: index for index, claim in enumerate(claims)}
+    for left_id, right_id, label in nli_judgments:
+        edge_type = _NLI_EDGE.get(label)
+        if edge_type is None:
+            continue
+        if left_id not in by_id or right_id not in by_id:
+            raise ValueError(f"NLI judgment names unknown claims: {left_id!r}, {right_id!r}")
+        if by_id[left_id].attribute != by_id[right_id].attribute:
+            raise ValueError("NLI judgment must compare two claims of the same attribute")
+        # Earlier claim in the evidence list is the edge source, same as numeric pairs.
+        src, dst = (
+            (left_id, right_id) if position[left_id] < position[right_id] else (right_id, left_id)
+        )
+        graph.add_edge(src, dst, type=edge_type)
 
     nodes = tuple(
         GraphNode(
@@ -159,7 +191,9 @@ def add_policy(
 
 
 def _claim_label(claim: Claim) -> str:
-    return f"{claim.source_type.value}: {format_number(claim.value)} {claim.unit}".rstrip()
+    if claim.is_text:
+        return f"{claim.source_type.value}: {claim.text_value}"
+    return f"{claim.source_type.value}: {format_number(claim.numeric_value)} {claim.unit}".rstrip()
 
 
 def _extended(

@@ -107,7 +107,9 @@ def test_truth_gives_a_value_for_every_attribute_a_claim_can_be_about() -> None:
         Attribute.BUREAU_SCORE: 710.0,
         Attribute.EXISTING_EMI: 4_500.0,
     }
-    assert set(truth.values()) == set(Attribute)
+    from app.models.claim import NUMERIC_ATTRIBUTES
+
+    assert set(truth.values()) == set(NUMERIC_ATTRIBUTES)
 
 
 def test_new_emi_uses_the_domain_formula() -> None:

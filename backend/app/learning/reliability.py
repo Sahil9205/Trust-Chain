@@ -40,9 +40,12 @@ def claim_is_correct(
 ) -> bool | None:
     """Whether the claim agrees with the truth. None when the audit did not establish
     the attribute the claim is about, so nothing can be said."""
-    if claim.attribute not in truth:
+    if claim.attribute not in truth or claim.attribute not in tolerances:
+        # Missing from the audit, or a text attribute (no numeric tolerance).
         return None
-    return within_tolerance(tolerances[claim.attribute], claim.value, truth[claim.attribute])
+    return within_tolerance(
+        tolerances[claim.attribute], claim.numeric_value, truth[claim.attribute]
+    )
 
 
 def count_audit_results(
