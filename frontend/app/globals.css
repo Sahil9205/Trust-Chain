@@ -1,29 +1,57 @@
 @import "tailwindcss";
 
-/* Base tokens for the dark console. The full design system is built in Phase 7. */
+/* TrustChain officer console — deep navy / charcoal; status colors reserved. */
 :root {
   color-scheme: dark;
-  --background: #0b1220;
-  --surface: #111a2e;
-  --border: #22304d;
-  --foreground: #e6ebf5;
-  --muted: #8b98b4;
+  --background: #0a101c;
+  --surface: #121a2b;
+  --surface-2: #182234;
+  --border: #2a3a55;
+  --foreground: #e8eef8;
+  --muted: #8b9bb8;
+  --approve: #34d399;
+  --refer: #fbbf24;
+  --reject: #f87171;
   --ok: #34d399;
   --bad: #f87171;
+  --info: #60a5fa;
+  --source-self: #7dd3fc;
+  --source-slip: #a78bfa;
+  --source-itr: #f9a8d4;
+  --source-employer: #5eead4;
+  --source-bureau: #fdba74;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-approve: var(--approve);
+  --color-refer: var(--refer);
+  --color-reject: var(--reject);
   --color-ok: var(--ok);
   --color-bad: var(--bad);
+  --color-info: var(--info);
+  --color-source-self: var(--source-self);
+  --color-source-slip: var(--source-slip);
+  --color-source-itr: var(--source-itr);
+  --color-source-employer: var(--source-employer);
+  --color-source-bureau: var(--source-bureau);
+  --font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }

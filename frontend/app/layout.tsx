@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+
+import { Providers } from "@/components/Providers";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -6,8 +9,6 @@ export const metadata: Metadata = {
   description: "Self-auditing decision engine for personal-loan underwriting. Synthetic data.",
 };
 
-// Fonts are the system stack (Tailwind defaults). next/font/google is avoided on purpose:
-// it downloads fonts at build time and the app must build and run without internet access.
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -15,7 +16,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
