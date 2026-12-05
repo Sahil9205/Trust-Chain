@@ -1,18 +1,31 @@
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
+from app.audit.store import DuplicateEventError, SqliteEventStore
 from app.config import Settings
 from app.domain.loan import LoanDomainPack
 from app.models.artifacts import CalibrationArtifact, RiskModelArtifact
+from app.models.events import EventType
 from app.models.params import Params
 from app.models.policy import PolicyPack
-from app.services.bootstrap import bootstrap_v0, build_params_v0, train_risk_model
+from app.services.bootstrap import (
+    ParamsNotFoundError,
+    active_params,
+    bootstrap_v0,
+    build_params_v0,
+    ensure_v0,
+    load_params,
+    store_params,
+    train_risk_model,
+)
 from app.sim.cohorts import COHORTS, CohortRecord, build_cohort, save_cohort
 from app.sim.generator import Outcome
 from tests.conftest import AS_OF
 
 SMALL = 120
+NOW = AS_OF + timedelta(days=30)
 
 
 def _settings_for(settings: Settings, data_dir: Path) -> Settings:
@@ -67,6 +80,84 @@ def test_risk_model_trained_on_s_only(settings: Settings, tmp_path: Path) -> Non
     assert params.created_at == AS_OF
     assert params.risk_model.n_samples == SMALL
     assert params.risk_model.n_repaid == sum(record.outcome is Outcome.REPAID for record in history)
+
+
+def test_params_snapshot_roundtrip(store: SqliteEventStore, trained_params: Params) -> None:
+    # The really trained model, so every float of the snapshot has to survive storage.
+    event = store_params(store, trained_params, NOW)
+
+    assert (event.seq, event.type, event.created_at) == (1, EventType.PARAMS_UPDATED, NOW)
+    assert load_params(store, "v0") == trained_params
+    assert active_params(store) == trained_params
+
+
+def test_active_params_is_the_newest_version(store: SqliteEventStore, params_v0: Params) -> None:
+    newer = params_v0.model_copy(update={"version": "v1", "parent_version": "v0"})
+    store_params(store, params_v0, NOW)
+    store_params(store, newer, NOW)
+
+    assert active_params(store).version == "v1"
+    # Older versions stay readable: replay of an old decision needs them.
+    assert load_params(store, "v0") == params_v0
+
+
+def test_a_stored_version_cannot_be_written_again(
+    store: SqliteEventStore, params_v0: Params
+) -> None:
+    store_params(store, params_v0, NOW)
+    changed = params_v0.model_copy(
+        update={"thresholds": params_v0.thresholds.model_copy(update={"theta_approve": 0.95})}
+    )
+
+    with pytest.raises(DuplicateEventError, match="'v0'"):
+        store_params(store, changed, NOW)
+
+    assert load_params(store, "v0").thresholds.theta_approve == 0.80
+
+
+def test_unknown_or_absent_versions_are_reported(
+    store: SqliteEventStore, params_v0: Params
+) -> None:
+    with pytest.raises(ParamsNotFoundError, match="no parameter version yet"):
+        active_params(store)
+
+    store_params(store, params_v0, NOW)
+
+    with pytest.raises(ParamsNotFoundError, match="'v7'"):
+        load_params(store, "v7")
+
+
+def test_ensure_v0_trains_once_and_then_reads_the_log(
+    store: SqliteEventStore, settings: Settings, tmp_path: Path
+) -> None:
+    cohorts_dir = tmp_path / "cohorts"
+    save_cohort(build_cohort(COHORTS["S"], size=SMALL), cohorts_dir / "S.jsonl")
+    local = _settings_for(settings, tmp_path)
+
+    created = ensure_v0(store, local, NOW)
+
+    assert (created.version, created.created_at, created.risk_model.n_samples) == (
+        "v0",
+        NOW,
+        SMALL,
+    )
+    assert store.count(EventType.PARAMS_UPDATED) == 1
+    # The second call must not train again: with the history gone it would fail if it tried.
+    (cohorts_dir / "S.jsonl").unlink()
+    assert ensure_v0(store, local, NOW + timedelta(days=1)) == created
+    assert store.count() == 1
+
+
+def test_ensure_v0_keeps_a_newer_active_version(
+    store: SqliteEventStore, settings: Settings, params_v0: Params, tmp_path: Path
+) -> None:
+    newer = params_v0.model_copy(update={"version": "v1", "parent_version": "v0"})
+    store_params(store, params_v0, NOW)
+    store_params(store, newer, NOW)
+
+    # No cohort files exist under tmp_path: nothing may be trained or overwritten.
+    assert ensure_v0(store, _settings_for(settings, tmp_path)).version == "v1"
+    assert store.count() == 2
 
 
 def test_bootstrap_without_cohort_s_says_how_to_create_it(
