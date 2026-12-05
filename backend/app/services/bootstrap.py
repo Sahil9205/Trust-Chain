@@ -22,12 +22,11 @@ from app.domain.base import DomainPack, initial_reliabilities, load_policy_pack
 from app.domain.registry import domain_pack_for
 from app.engine.risk import fit_risk_model
 from app.models.artifacts import CalibrationArtifact, RiskModelArtifact
-from app.models.claim import Attribute
 from app.models.events import Event, EventType, ParamsUpdated
+from app.models.learning import Outcome, ParamsDiff
 from app.models.params import Params
 from app.models.policy import PolicyPack
 from app.sim.cohorts import CohortRecord, load_cohort
-from app.sim.generator import Outcome
 
 TRAINING_COHORT = "S"
 INITIAL_VERSION = "v0"
@@ -37,16 +36,7 @@ def train_risk_model(records: Sequence[CohortRecord], domain: DomainPack) -> Ris
     """Fit the risk model on verified records: features from the true attribute values,
     target from the observed outcome."""
     feature_rows = [
-        domain.features(
-            record.application,
-            {
-                Attribute.MONTHLY_INCOME: record.truth.monthly_income,
-                Attribute.TENURE_MONTHS: record.truth.tenure_months,
-                Attribute.BUREAU_SCORE: record.truth.bureau_score,
-                Attribute.EXISTING_EMI: record.truth.existing_emi,
-            },
-        )
-        for record in records
+        domain.features(record.application, record.truth.values()) for record in records
     ]
     repaid = [record.outcome is Outcome.REPAID for record in records]
     return fit_risk_model(feature_rows, repaid, domain.feature_names)
@@ -87,13 +77,19 @@ class ParamsNotFoundError(LookupError):
     """The audit log holds no parameter version with this name (or none at all)."""
 
 
-def store_params(store: EventStore, params: Params, now: datetime | None = None) -> Event:
-    """Write a parameter version to the log as a PARAMS_UPDATED event.
+def store_params(
+    store: EventStore,
+    params: Params,
+    now: datetime | None = None,
+    diff: ParamsDiff | None = None,
+) -> Event:
+    """Write a parameter version to the log as a PARAMS_UPDATED event. A learned version
+    is stored with `diff`, the record of what the learning step changed.
 
     A version is written once and never changed: storing a version that already exists
     raises `DuplicateEventError`.
     """
-    payload = ParamsUpdated(params=params).model_dump(mode="json")
+    payload = ParamsUpdated(params=params, diff=diff).model_dump(mode="json")
     return store.append(EventType.PARAMS_UPDATED, payload, now or datetime.now(UTC))
 
 

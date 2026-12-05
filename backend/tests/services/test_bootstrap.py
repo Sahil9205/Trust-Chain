@@ -8,6 +8,7 @@ from app.config import Settings
 from app.domain.loan import LoanDomainPack
 from app.models.artifacts import CalibrationArtifact, RiskModelArtifact
 from app.models.events import EventType
+from app.models.learning import Outcome
 from app.models.params import Params
 from app.models.policy import PolicyPack
 from app.services.bootstrap import (
@@ -21,7 +22,6 @@ from app.services.bootstrap import (
     train_risk_model,
 )
 from app.sim.cohorts import COHORTS, CohortRecord, build_cohort, save_cohort
-from app.sim.generator import Outcome
 from tests.conftest import AS_OF
 
 SMALL = 120
