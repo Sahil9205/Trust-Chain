@@ -153,6 +153,19 @@ def dev() -> int:
             _stop(process)
 
 
+def demo(forwarded: list[str]) -> int:
+    """Install if needed, prepare the demo database, then start both servers."""
+    if not VENV_PYTHON.exists() or not (FRONTEND / "node_modules").exists():
+        code = install()
+        if code != 0:
+            return code
+    code = cli("demo", forwarded)
+    if code != 0:
+        return code
+    print("\nStarting API and UI...\n", flush=True)
+    return dev()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="TrustChain AI project tasks")
     parser.add_argument("task", choices=["install", "dev", "test", "seed", "experiment", "demo"])
@@ -164,6 +177,8 @@ def main() -> int:
         if forwarded:
             parser.error(f"'{task}' takes no options: {' '.join(forwarded)}")
         return {"install": install, "dev": dev, "test": test}[task]()
+    if task == "demo":
+        return demo(forwarded)
     return cli(task, forwarded)
 
 

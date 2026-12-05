@@ -1,8 +1,7 @@
 """Command-line entry point: `python -m app.cli <command>`.
 
-`seed`, `decide`, `verify`, `replay`, `experiment`, `report` and `wow-pair` are
-implemented. `demo` is registered now, so the task runner and the documentation stay
-stable, and is filled in by the phase that builds it.
+`seed`, `decide`, `verify`, `replay`, `experiment`, `report`, `wow-pair`,
+`export-contract` and `demo` are implemented.
 """
 
 import argparse
@@ -46,9 +45,6 @@ from app.services.wow_pair import wow_pair_for_log
 from app.sim.cohorts import COHORTS, CohortSpec, CohortSummary, build_cohort, save_cohort, summarize
 from app.sim.generator import SimConfig, solve_b0
 
-# command -> phase that implements it
-PENDING_COMMANDS: dict[str, int] = {"demo": 8}
-
 DATABASE_FILE_NAME = "trustchain.db"
 RESULTS_DIR_NAME = "results"
 # SQLite keeps these next to a database in WAL mode.
@@ -56,7 +52,6 @@ DATABASE_SIDE_FILES = ("-wal", "-shm")
 
 EXIT_OK = 0
 EXIT_FAILED = 1
-EXIT_NOT_IMPLEMENTED = 2
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -183,8 +178,33 @@ def build_parser() -> argparse.ArgumentParser:
         help="copy fixtures here (default: <repo>/frontend/lib/fixtures)",
     )
 
-    for name, phase in PENDING_COMMANDS.items():
-        subparsers.add_parser(name, help=f"not implemented until Phase {phase}")
+    demo = subparsers.add_parser(
+        "demo",
+        help=(
+            "prepare the demo database: seed cohorts if missing, run the experiment on a "
+            "fresh audit log, print the report and the chain head hash"
+        ),
+    )
+    demo.add_argument(
+        "--full",
+        action="store_true",
+        help=(
+            f"{BOOTSTRAP_RESAMPLES} bootstrap resamples (default is --fast with "
+            f"{FAST_BOOTSTRAP_RESAMPLES}). Point estimates match; intervals are tighter."
+        ),
+    )
+    demo.add_argument(
+        "--size",
+        type=_positive_int,
+        default=None,
+        help="applicants per cohort when seeding (default: 800 / 300 / 300)",
+    )
+    demo.add_argument(
+        "--skip-experiment",
+        action="store_true",
+        help="reuse an existing audit log and results file; only verify the chain",
+    )
+    _add_location_arguments(demo)
     return parser
 
 
@@ -541,10 +561,71 @@ def run_wow_pair(data_dir: Path | None, db: Path | None) -> int:
     return EXIT_OK
 
 
+def run_demo(
+    full: bool,
+    size: int | None,
+    skip_experiment: bool,
+    data_dir: Path | None,
+    db: Path | None,
+) -> int:
+    """Seed if needed, run the experiment on a fresh log, print the report and head hash.
+
+    `python scripts/tasks.py demo` calls this, then starts the API and the UI.
+    """
+    settings = _settings_for(data_dir, db)
+    missing = [
+        settings.cohorts_dir / f"{name}.jsonl"
+        for name in COHORTS
+        if not (settings.cohorts_dir / f"{name}.jsonl").exists()
+    ]
+    if missing:
+        _progress(f"Seeding cohorts ({len(missing)} file(s) missing)...")
+        code = run_seed(size, data_dir)
+        if code != EXIT_OK:
+            return code
+
+    if skip_experiment:
+        result_path = settings.results_dir / RESULT_FILE_NAME
+        if not settings.db_path.exists() or not result_path.exists():
+            print(
+                "Nothing to reuse: need both the audit log and "
+                f"{_display_path(result_path)}. Omit --skip-experiment to build them.",
+                file=sys.stderr,
+            )
+            return EXIT_FAILED
+        code = run_verify(data_dir, db)
+        if code != EXIT_OK:
+            return code
+        print()
+        print(f"Result file: {_display_path(result_path)}")
+        print(f"Audit log: {_display_path(settings.db_path)}")
+        print("Demo data is ready. Start the UI with: python scripts/tasks.py demo")
+        return EXIT_OK
+
+    use_fast = not full
+    _progress(
+        f"Running experiment ({'fast' if use_fast else 'full'} bootstrap) on a fresh audit log..."
+    )
+    code = run_experiment_command(
+        fast=use_fast,
+        bootstrap=None,
+        reset=True,
+        out=None,
+        data_dir=data_dir,
+        db=db,
+    )
+    if code != EXIT_OK:
+        return code
+    print()
+    print("Demo data is ready. Start the UI with: python scripts/tasks.py demo")
+    print("(Or open http://localhost:3000 if the task runner already started the servers.)")
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args, extra = parser.parse_known_args(argv)
-    if extra and args.command not in PENDING_COMMANDS:
+    if extra:
         # A mistyped option must not be dropped silently: `experiment --bootstap 50`
         # would otherwise run with the default and look as if it had obeyed.
         parser.error(f"unrecognized arguments: {' '.join(extra)}")
@@ -568,10 +649,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_wow_pair(args.data_dir, args.db)
     if args.command == "export-contract":
         return run_export_contract(args.docs_dir, args.frontend_fixtures)
-
-    phase = PENDING_COMMANDS[args.command]
-    print(f"'{args.command}' is not implemented until Phase {phase}.", file=sys.stderr)
-    return EXIT_NOT_IMPLEMENTED
+    if args.command == "demo":
+        return run_demo(args.full, args.size, args.skip_experiment, args.data_dir, args.db)
+    parser.error(f"unhandled command: {args.command}")
+    return EXIT_FAILED
 
 
 def run_export_contract(docs_dir: Path | None, frontend_fixtures: Path | None) -> int:

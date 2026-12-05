@@ -15,8 +15,6 @@ from app.models.trace import DecisionTrace
 from app.report import format_report, format_wow_pair
 from app.services.experiment import load_result
 
-NOT_BUILT_YET = [["demo"]]
-
 SEED_SIZE = 60
 # Events of an experiment on cohorts of 60, before the misses are counted: version 0,
 # 60 applications, decisions, outcomes and 18 audits for L, version 1, and for H 60
@@ -266,13 +264,36 @@ def test_verify_and_replay_accept_the_log_of_an_experiment(
     ]
 
 
-@pytest.mark.parametrize("argv", NOT_BUILT_YET)
-def test_command_that_is_not_built_yet_fails_loudly(
-    argv: list[str], capsys: pytest.CaptureFixture[str]
+def test_demo_seeds_and_runs_a_fast_experiment(
+    cli_settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # A stub that returned 0 would let `make experiment` look successful while doing nothing.
-    assert cli.main(argv) != 0
-    assert "not implemented until Phase" in capsys.readouterr().err
+    # Small cohorts keep the gate fast; --full is for the committed results file.
+    assert (
+        cli.main(
+            [
+                "demo",
+                "--size",
+                str(SEED_SIZE),
+                "--data-dir",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
+    output = capsys.readouterr().out
+    assert "Held-out cohort" in output
+    assert (tmp_path / "results" / "experiment.json").is_file()
+    assert (tmp_path / "trustchain.db").is_file()
+    assert "Demo data is ready" in output
+
+
+def test_demo_skip_experiment_reuses_an_existing_log(
+    experiment_run: ExperimentRun, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["demo", "--skip-experiment", "--data-dir", str(experiment_run.data_dir)]) == 0
+    out = capsys.readouterr().out
+    assert "ok: true" in out
+    assert "Demo data is ready" in out
 
 
 def test_unknown_command_is_rejected() -> None:
