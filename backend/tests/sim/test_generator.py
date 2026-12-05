@@ -2,8 +2,10 @@ import numpy as np
 import pytest
 
 from app.domain.loan import compute_emi
+from app.models.claim import Attribute
 from app.sim.generator import (
     NOISE_SD,
+    ApplicantTruth,
     SimConfig,
     default_logit,
     default_probability,
@@ -90,6 +92,22 @@ def test_truth_batch_follows_the_configured_distributions() -> None:
     assert (batch.existing_emi == 0).mean() == pytest.approx(0.35, abs=0.03)
     # Existing EMI is a share of income below 1 (Beta), so it never exceeds income.
     assert np.all(batch.existing_emi <= batch.monthly_income)
+
+
+def test_truth_gives_a_value_for_every_attribute_a_claim_can_be_about() -> None:
+    truth = ApplicantTruth(
+        monthly_income=52_000.0, tenure_months=18, bureau_score=710, existing_emi=4_500.0
+    )
+
+    # An audit compares each claim with the truth for its attribute. An attribute missing
+    # here would make that lookup fail; two values swapped would mark honest sources wrong.
+    assert truth.values() == {
+        Attribute.MONTHLY_INCOME: 52_000.0,
+        Attribute.TENURE_MONTHS: 18.0,
+        Attribute.BUREAU_SCORE: 710.0,
+        Attribute.EXISTING_EMI: 4_500.0,
+    }
+    assert set(truth.values()) == set(Attribute)
 
 
 def test_new_emi_uses_the_domain_formula() -> None:

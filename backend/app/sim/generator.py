@@ -17,7 +17,6 @@ only the income median and the bureau-score distribution). They are in `SimConfi
 """
 
 from dataclasses import dataclass
-from enum import StrEnum
 from functools import lru_cache
 
 import numpy as np
@@ -26,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scipy.special import expit
 
 from app.domain.loan import compute_emi
+from app.models.claim import Attribute
 
 # Default model coefficients (specification section 13.2).
 EMI_RATIO_KNEE = 0.30
@@ -90,10 +90,14 @@ class ApplicantTruth(BaseModel):
     bureau_score: int
     existing_emi: float
 
-
-class Outcome(StrEnum):
-    REPAID = "REPAID"
-    DEFAULTED = "DEFAULTED"
+    def values(self) -> dict[Attribute, float]:
+        """The true value of every attribute, keyed the way claims and features are."""
+        return {
+            Attribute.MONTHLY_INCOME: self.monthly_income,
+            Attribute.TENURE_MONTHS: float(self.tenure_months),
+            Attribute.BUREAU_SCORE: float(self.bureau_score),
+            Attribute.EXISTING_EMI: self.existing_emi,
+        }
 
 
 @dataclass(frozen=True)

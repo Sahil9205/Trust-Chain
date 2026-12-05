@@ -8,15 +8,18 @@ import pytest
 from app.domain.loan import LoanDomainPack
 from app.models.application import Application
 from app.models.claim import Attribute, Claim, SourceType
+from app.models.learning import Outcome
 from app.sim.cohorts import (
     COHORTS,
+    HELD_OUT_COHORT,
     CohortRecord,
     build_cohort,
+    cohort_of,
     load_cohort,
     save_cohort,
     summarize,
 )
-from app.sim.generator import ApplicantTruth, Outcome
+from app.sim.generator import ApplicantTruth
 from tests.conftest import AS_OF
 
 SMALL = 60
@@ -26,6 +29,17 @@ SMALL = 60
 def full_cohorts() -> dict[str, list[CohortRecord]]:
     """The three cohorts exactly as the `seed` command generates them."""
     return {name: build_cohort(spec) for name, spec in COHORTS.items()}
+
+
+def test_held_out_cohort_is_the_last_one_generated() -> None:
+    # The cohort that is never fitted on must be one that exists, and the one whose
+    # applications arrive after everything the system learned from.
+    assert HELD_OUT_COHORT in COHORTS
+    assert COHORTS[HELD_OUT_COHORT].first_as_of == max(
+        spec.first_as_of for spec in COHORTS.values()
+    )
+    assert cohort_of("H-0001") == HELD_OUT_COHORT
+    assert cohort_of("L-0300") == "L"
 
 
 def test_cohort_reproducible(tmp_path: Path) -> None:
@@ -56,6 +70,8 @@ def test_cohort_sizes_and_ids(full_cohorts: dict[str, list[CohortRecord]]) -> No
     for name, records in full_cohorts.items():
         ids = [record.application.application_id for record in records]
         assert ids == [f"{name}-{number:04d}" for number in range(1, len(records) + 1)]
+        # The learning service refuses the held-out cohort by reading the cohort off the id.
+        assert {cohort_of(application_id) for application_id in ids} == {name}
         # Every claim belongs to the application it is filed under.
         assert all(
             claim.application_id == record.application.application_id

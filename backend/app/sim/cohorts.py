@@ -21,11 +21,11 @@ from app.domain.base import rule_satisfied
 from app.domain.loan import LoanDomainPack
 from app.models.application import Application
 from app.models.claim import Attribute, Claim, SourceType
+from app.models.learning import Outcome
 from app.models.policy import Severity
 from app.sim.generator import (
     NOISE_SD,
     ApplicantTruth,
-    Outcome,
     SimConfig,
     default_probability,
     sample_truth_batch,
@@ -70,6 +70,16 @@ COHORTS: dict[str, CohortSpec] = {
         first_as_of=datetime(2026, 9, 17, 9, tzinfo=UTC),
     ),
 }
+
+# The cohort that nothing may be fitted or tuned on. The learning services refuse its
+# outcomes and its true values.
+HELD_OUT_COHORT = "H"
+
+
+def cohort_of(application_id: str) -> str:
+    """The cohort an application id belongs to: the part before the first "-"."""
+    return application_id.split("-", 1)[0]
+
 
 # Thresholds that tell a noise event from honest error when comparing a claim with the
 # truth. Each lies in the gap between the two bands of the noise model in `sim.sources`:
@@ -232,15 +242,7 @@ def summarize(records: Sequence[CohortRecord], domain: LoanDomainPack) -> Cohort
             age = record.application.as_of - claim.observed_at
             events["bureau_stale"].append(age.days > BUREAU_STALE_DAYS)
 
-        features = domain.features(
-            record.application,
-            {
-                Attribute.MONTHLY_INCOME: truth.monthly_income,
-                Attribute.TENURE_MONTHS: truth.tenure_months,
-                Attribute.BUREAU_SCORE: truth.bureau_score,
-                Attribute.EXISTING_EMI: truth.existing_emi,
-            },
-        )
+        features = domain.features(record.application, truth.values())
         failed_hard = False
         for rule in domain.policy.rules:
             failed = not rule_satisfied(rule, features[rule.feature])
