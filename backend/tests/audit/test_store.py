@@ -116,7 +116,7 @@ def test_payload_with_a_non_finite_number_is_refused_and_nothing_is_written(
     store: SqliteEventStore, value: float
 ) -> None:
     with pytest.raises(ValueError):
-        store.append(EventType.OUTCOME_RECORDED, {"p": value}, NOW)
+        store.append(EventType.OUTCOME_RECORDED, _outcome(1) | {"p": value}, NOW)
 
     assert store.count() == 0
 
@@ -216,11 +216,26 @@ def test_second_event_with_the_same_identifier_is_refused(
     assert store.verify().ok
 
 
-def test_events_without_an_identifier_may_repeat(store: SqliteEventStore) -> None:
-    store.append(EventType.OUTCOME_RECORDED, _outcome(1), NOW)
-    store.append(EventType.OUTCOME_RECORDED, _outcome(1), NOW)
+def test_an_application_has_one_outcome_and_one_verification_per_reason(
+    store: SqliteEventStore,
+) -> None:
+    def verification(reason: str) -> dict[str, Any]:
+        return {"application_id": "T-0001", "reason": reason, "truth": {"bureau_score": 700}}
 
-    assert store.count() == 2
+    store.append(EventType.OUTCOME_RECORDED, _outcome(1), NOW)
+    store.append(EventType.VERIFICATION_RECORDED, verification("RANDOM_AUDIT"), NOW)
+    # The same applicant investigated after a miss is a second, separate verification.
+    store.append(EventType.VERIFICATION_RECORDED, verification("MISS_INVESTIGATION"), NOW)
+
+    # A second outcome would let a default be recorded over a repayment.
+    with pytest.raises(DuplicateEventError):
+        store.append(EventType.OUTCOME_RECORDED, _outcome(1) | {"repaid": True}, NOW)
+    # A second random audit of one applicant would count its claims twice.
+    with pytest.raises(DuplicateEventError):
+        store.append(EventType.VERIFICATION_RECORDED, verification("RANDOM_AUDIT"), NOW)
+
+    assert store.count() == 3
+    assert store.find(EventType.VERIFICATION_RECORDED, "T-0001|MISS_INVESTIGATION").seq == 3
 
 
 def test_decision_payload_must_not_carry_integrity(
@@ -281,9 +296,9 @@ def test_tamper_payload_detected_at_seq(store: SqliteEventStore, seq: int) -> No
 def test_tamper_of_one_decimal_place_is_detected(store: SqliteEventStore) -> None:
     # Both values are 0.791234 at six decimals, the precision the decision hash uses.
     # The chain keeps every digit, so the edit is still caught.
-    store.append(EventType.OUTCOME_RECORDED, {"p_cal": 0.7912341}, NOW)
+    store.append(EventType.OUTCOME_RECORDED, _outcome(1) | {"p_cal": 0.7912341}, NOW)
 
-    tamper_payload(store, 1, {"p_cal": 0.7912344})
+    tamper_payload(store, 1, _outcome(1) | {"p_cal": 0.7912344})
 
     assert store.verify().first_broken_seq == 1
 

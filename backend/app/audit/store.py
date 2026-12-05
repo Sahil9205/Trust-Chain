@@ -7,8 +7,8 @@ here; another database would implement the same methods.
 The `events` table is the source of truth. Two other tables are projections that can be
 rebuilt from it at any time (`rebuild_projections`):
 
-- `event_keys`: finds an event by its identifier (application id, parameter version,
-  trace id) and guarantees there is only one per identifier;
+- `event_keys`: finds an event by its identifier (see `app.models.events.event_key`) and
+  guarantees there is only one per identifier;
 - `decision_index`: one row per decision, for listing and filtering.
 """
 
@@ -116,8 +116,8 @@ class EventStore(Protocol):
     ) -> Event:
         """Add an event at the end of the chain and return it with its seq and hashes.
 
-        Raises `DuplicateEventError` if the type has an identifier (see
-        `app.models.events.event_key`) and an event with it already exists.
+        Raises `DuplicateEventError` if an event of this type with the same identifier
+        (see `app.models.events.event_key`) already exists.
         """
         ...
 
@@ -211,9 +211,7 @@ class SqliteEventStore:
                 )
                 _project(connection, record, key, summary_source)
             except sqlite3.IntegrityError as error:
-                if key is not None:
-                    raise DuplicateEventError(event_type, key) from error
-                raise
+                raise DuplicateEventError(event_type, key) from error
         return _to_event(record)
 
     def rebuild_projections(self) -> None:
@@ -396,15 +394,14 @@ def _decision_payload(payload: Mapping[str, Any]) -> DecisionTrace:
 def _project(
     connection: sqlite3.Connection,
     record: EventRecord,
-    key: str | None,
+    key: str,
     trace: DecisionTrace | None,
 ) -> None:
     """Write the projection rows of one event, inside the caller's transaction."""
-    if key is not None:
-        connection.execute(
-            "INSERT INTO event_keys (type, key, seq) VALUES (?, ?, ?)",
-            (record.type, key, record.seq),
-        )
+    connection.execute(
+        "INSERT INTO event_keys (type, key, seq) VALUES (?, ?, ?)",
+        (record.type, key, record.seq),
+    )
     if trace is not None:
         summary = DecisionSummary.from_trace(trace, record.seq, parse_timestamp(record.created_at))
         connection.execute(
