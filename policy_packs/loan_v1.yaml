@@ -97,7 +97,8 @@ required_verification:
 # learning loop is expected to correct them from verification audits.
 sources:
   SELF_DECLARED:
-    attributes: [monthly_income, tenure_months, existing_emi]
+    # employment_type also arrives from application_notes (extractor); same prior.
+    attributes: [monthly_income, tenure_months, existing_emi, employment_type]
     prior_mean: 0.60
   SALARY_SLIP:
     attributes: [monthly_income]
@@ -106,7 +107,7 @@ sources:
     attributes: [monthly_income]
     prior_mean: 0.85
   EMPLOYER_VERIFICATION:
-    attributes: [tenure_months]
+    attributes: [tenure_months, employment_type]
     prior_mean: 0.85
   BUREAU_API:
     attributes: [bureau_score, existing_emi]

@@ -155,13 +155,18 @@ def test_initial_reliabilities_follow_the_pack_priors(policy_pack: PolicyPack) -
         (item.source_type, item.attribute): item for item in initial_reliabilities(policy_pack)
     }
 
-    # One per (source, attribute) the pack declares: 3 self-declared, 1 slip, 1 ITR,
-    # 1 employer, 2 bureau.
-    assert len(reliabilities) == 8
+    # One per (source, attribute) the pack declares: 4 self-declared (incl. employment_type),
+    # 1 slip, 1 ITR, 2 employer (tenure + employment_type), 2 bureau.
+    assert len(reliabilities) == 10
     # Prior mean 0.90 worth 10 observations is Beta(9, 1); 0.60 is Beta(6, 4).
     slip = reliabilities[(SourceType.SALARY_SLIP, Attribute.MONTHLY_INCOME)]
     assert (slip.alpha, slip.beta) == pytest.approx((9, 1))
-    for attribute in (Attribute.MONTHLY_INCOME, Attribute.TENURE_MONTHS, Attribute.EXISTING_EMI):
+    for attribute in (
+        Attribute.MONTHLY_INCOME,
+        Attribute.TENURE_MONTHS,
+        Attribute.EXISTING_EMI,
+        Attribute.EMPLOYMENT_TYPE,
+    ):
         declared = reliabilities[(SourceType.SELF_DECLARED, attribute)]
         assert (declared.alpha, declared.beta) == pytest.approx((6, 4))
     assert (SourceType.SALARY_SLIP, Attribute.BUREAU_SCORE) not in reliabilities

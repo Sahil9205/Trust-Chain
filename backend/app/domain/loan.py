@@ -15,6 +15,7 @@ ATTRIBUTE_UNITS: dict[Attribute, str] = {
     Attribute.TENURE_MONTHS: "months",
     Attribute.BUREAU_SCORE: "points",
     Attribute.EXISTING_EMI: "INR/month",
+    Attribute.EMPLOYMENT_TYPE: "",
 }
 
 TOTAL_EMI_RATIO = "total_emi_ratio"

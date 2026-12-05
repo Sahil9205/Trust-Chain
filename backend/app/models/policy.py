@@ -9,7 +9,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models.claim import Attribute, SourceType
+from app.models.claim import NUMERIC_ATTRIBUTES, Attribute, SourceType
 
 WEIGHT_SUM_TOLERANCE = 1e-9
 
@@ -75,10 +75,17 @@ class ConfidenceConfig(_Strict):
     ambiguity_penalty: float = Field(ge=0, le=1)
 
     @model_validator(mode="after")
-    def _weights_cover_attributes_and_sum_to_one(self) -> Self:
-        missing = set(Attribute) - set(self.weights)
+    def _weights_cover_numeric_attributes_and_sum_to_one(self) -> Self:
+        # Text attributes (employment_type) are not risk inputs; they only affect confidence
+        # through the conflict penalty when the NLI judge finds a contradiction.
+        missing = NUMERIC_ATTRIBUTES - set(self.weights)
         if missing:
             raise ValueError(f"confidence weights missing for: {sorted(missing)}")
+        extra = set(self.weights) - NUMERIC_ATTRIBUTES
+        if extra:
+            raise ValueError(
+                f"confidence weights are only for numeric attributes, not {sorted(extra)}"
+            )
         if any(weight < 0 for weight in self.weights.values()):
             raise ValueError("confidence weights must not be negative")
         if abs(sum(self.weights.values()) - 1) > WEIGHT_SUM_TOLERANCE:
@@ -134,12 +141,19 @@ class PolicyPack(_Strict):
             if duplicates:
                 raise ValueError(f"duplicate {label} ids: {duplicates}")
 
-        without_tolerance = set(Attribute) - set(self.tolerances)
+        without_tolerance = NUMERIC_ATTRIBUTES - set(self.tolerances)
         if without_tolerance:
             raise ValueError(f"tolerances missing for: {sorted(without_tolerance)}")
+        extra_tolerance = set(self.tolerances) - NUMERIC_ATTRIBUTES
+        if extra_tolerance:
+            raise ValueError(
+                f"tolerances are only for numeric attributes, not {sorted(extra_tolerance)}"
+            )
 
         stated = {attribute for source in self.sources.values() for attribute in source.attributes}
-        unstated = set(Attribute) - stated
-        if unstated:
-            raise ValueError(f"no source states: {sorted(unstated)}")
+        # Numeric attributes must be stated. Text attributes (employment_type) may be omitted
+        # so packs stored before Phase 5 still load; the NLI path then stays idle.
+        unstated_numeric = NUMERIC_ATTRIBUTES - stated
+        if unstated_numeric:
+            raise ValueError(f"no source states: {sorted(unstated_numeric)}")
         return self

@@ -21,6 +21,22 @@ class Attribute(StrEnum):
     TENURE_MONTHS = "tenure_months"
     BUREAU_SCORE = "bureau_score"
     EXISTING_EMI = "existing_emi"
+    # Free text (D19). Appears in the evidence graph and can lower confidence; never a
+    # risk-model or policy input.
+    EMPLOYMENT_TYPE = "employment_type"
+
+
+# Attributes whose claims carry a number. Policy tolerances, confidence weights and the
+# risk model cover only these. Text attributes are compared by the NLI judge instead.
+NUMERIC_ATTRIBUTES: frozenset[Attribute] = frozenset(
+    {
+        Attribute.MONTHLY_INCOME,
+        Attribute.TENURE_MONTHS,
+        Attribute.BUREAU_SCORE,
+        Attribute.EXISTING_EMI,
+    }
+)
+TEXT_ATTRIBUTES: frozenset[Attribute] = frozenset({Attribute.EMPLOYMENT_TYPE})
 
 
 def make_claim_id(application_id: str, source_id: str, attribute: Attribute | str) -> str:
@@ -40,7 +56,10 @@ class Claim(BaseModel):
     id: str
     application_id: str = Field(min_length=1)
     attribute: Attribute
-    value: float = Field(ge=0, allow_inf_nan=False)
+    # Exactly one of these is set, matching the attribute: a number for numeric attributes,
+    # free text for text attributes (employment_type).
+    value: float | None = Field(default=None, allow_inf_nan=False)
+    text_value: str | None = Field(default=None, min_length=1)
     unit: str
     # Which concrete source made the statement, for example "salary_slip" or "bureau_api".
     source_id: str = Field(min_length=1)
@@ -50,11 +69,35 @@ class Claim(BaseModel):
     raw_ref: str
 
     @model_validator(mode="after")
-    def _id_matches_content(self) -> Self:
+    def _value_matches_attribute_and_id(self) -> Self:
+        if self.attribute in TEXT_ATTRIBUTES:
+            if self.text_value is None:
+                raise ValueError(f"{self.attribute.value} claims need text_value")
+            if self.value is not None:
+                raise ValueError(f"{self.attribute.value} claims must not carry a numeric value")
+        else:
+            if self.value is None:
+                raise ValueError(f"{self.attribute.value} claims need a numeric value")
+            if self.value < 0:
+                raise ValueError("numeric claim values must not be negative")
+            if self.text_value is not None:
+                raise ValueError(f"{self.attribute.value} claims must not carry text_value")
+
         expected = make_claim_id(self.application_id, self.source_id, self.attribute)
         if self.id != expected:
             raise ValueError(f"claim id {self.id!r} does not match its content ({expected!r})")
         return self
+
+    @property
+    def is_text(self) -> bool:
+        return self.attribute in TEXT_ATTRIBUTES
+
+    @property
+    def numeric_value(self) -> float:
+        """The number this claim states. Raises when the claim is a text claim."""
+        if self.value is None:
+            raise TypeError(f"claim {self.id} is text ({self.attribute.value}), not numeric")
+        return self.value
 
     @classmethod
     def create(
@@ -62,12 +105,13 @@ class Claim(BaseModel):
         *,
         application_id: str,
         attribute: Attribute,
-        value: float,
         unit: str,
         source_id: str,
         source_type: SourceType,
         observed_at: datetime,
         raw_ref: str,
+        value: float | None = None,
+        text_value: str | None = None,
     ) -> Self:
         """Build a claim with its id derived from its content."""
         return cls(
@@ -75,6 +119,7 @@ class Claim(BaseModel):
             application_id=application_id,
             attribute=attribute,
             value=value,
+            text_value=text_value,
             unit=unit,
             source_id=source_id,
             source_type=source_type,

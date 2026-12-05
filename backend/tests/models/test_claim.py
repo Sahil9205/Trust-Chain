@@ -71,3 +71,31 @@ def test_claim_validation(overrides: dict[str, Any]) -> None:
     # raised while deriving the id.
     with pytest.raises(ValueError):
         _claim(**overrides)
+
+
+def test_employment_type_is_text_only() -> None:
+    claim = Claim.create(
+        application_id="S-0001",
+        attribute=Attribute.EMPLOYMENT_TYPE,
+        text_value="permanent",
+        unit="",
+        source_id="application_notes",
+        source_type=SourceType.SELF_DECLARED,
+        observed_at=AS_OF,
+        raw_ref="notes:job",
+    )
+    assert claim.is_text
+    assert claim.text_value == "permanent"
+    with pytest.raises(TypeError, match="text"):
+        _ = claim.numeric_value
+    with pytest.raises(ValueError, match="text_value"):
+        Claim.create(
+            application_id="S-0001",
+            attribute=Attribute.EMPLOYMENT_TYPE,
+            value=1.0,
+            unit="",
+            source_id="application_notes",
+            source_type=SourceType.SELF_DECLARED,
+            observed_at=AS_OF,
+            raw_ref="notes:job",
+        )
