@@ -1,0 +1,94 @@
+# Minimal second-domain pack. Same attribute/feature surface as personal loans so the
+# unchanged pipeline can decide an application under it. Not a real insurance product.
+
+pack_id: insurance_stub_v1
+domain: insurance_stub
+description: Stub domain proving a second DomainPack registers without pipeline changes.
+
+rules:
+  - id: emi_ratio
+    description: Total EMI must not exceed 40% of monthly income.
+    feature: total_emi_ratio
+    op: "<="
+    threshold: 0.40
+    severity: HARD
+  - id: bureau_score
+    description: Bureau score must be at least 600.
+    feature: bureau_score
+    op: ">="
+    threshold: 600
+    severity: HARD
+  - id: tenure_months
+    description: At least 6 months in the current job.
+    feature: tenure_months
+    op: ">="
+    threshold: 6
+    severity: SOFT
+  - id: loan_to_income
+    description: Cover amount must not exceed 10 times monthly income.
+    feature: loan_to_income
+    op: "<="
+    threshold: 10
+    severity: HARD
+
+thresholds:
+  theta_reject: 0.50
+  theta_approve: 0.75
+  c_min: 0.55
+  ambiguity_margin: 0.10
+
+tolerances:
+  monthly_income: {kind: relative, value: 0.15}
+  tenure_months: {kind: absolute, value: 6}
+  bureau_score: {kind: absolute, value: 30}
+  existing_emi: {kind: relative, value: 0.20}
+
+confidence:
+  weights:
+    monthly_income: 0.35
+    bureau_score: 0.30
+    existing_emi: 0.20
+    tenure_months: 0.15
+  conflict_penalty: 0.05
+  ambiguity_penalty: 0.10
+
+required_verification:
+  - id: income_verified
+    attribute: monthly_income
+    any_of: [SALARY_SLIP, ITR]
+    penalty: 0.15
+    why_it_matters: Income underpins the EMI and cover-to-income checks.
+  - id: tenure_verified
+    attribute: tenure_months
+    any_of: [EMPLOYER_VERIFICATION]
+    penalty: 0.10
+    why_it_matters: Tenure is often only self-declared.
+  - id: bureau_score_present
+    attribute: bureau_score
+    any_of: [BUREAU_API]
+    penalty: 0.30
+    why_it_matters: Without a bureau score the score rule and the risk model cannot run.
+
+sources:
+  SELF_DECLARED:
+    attributes: [monthly_income, tenure_months, existing_emi, employment_type]
+    prior_mean: 0.60
+  SALARY_SLIP:
+    attributes: [monthly_income]
+    prior_mean: 0.85
+  ITR:
+    attributes: [monthly_income]
+    prior_mean: 0.80
+  EMPLOYER_VERIFICATION:
+    attributes: [tenure_months, employment_type]
+    prior_mean: 0.90
+  BUREAU_API:
+    attributes: [bureau_score, existing_emi]
+    prior_mean: 0.88
+
+prior_pseudo_counts: 10
+
+recency:
+  applies_to: [BUREAU_API]
+  grace_days: 90
+  rate_per_year: 0.25

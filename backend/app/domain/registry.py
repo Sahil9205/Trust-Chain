@@ -8,11 +8,13 @@ entry here and never touching the pipeline.
 from collections.abc import Callable
 
 from app.domain.base import DomainPack, PolicyPackError
+from app.domain.insurance_stub import InsuranceDomainPack
 from app.domain.loan import LoanDomainPack
 from app.models.policy import PolicyPack
 
 DOMAIN_PACKS: dict[str, Callable[[PolicyPack], DomainPack]] = {
     "personal_loan": LoanDomainPack,
+    "insurance_stub": InsuranceDomainPack,
 }
 
 
