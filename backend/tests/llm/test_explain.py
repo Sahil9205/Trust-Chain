@@ -1,6 +1,14 @@
+from typing import Any
+
 import pytest
 
-from app.llm.explain import template_explanation
+from app.llm.cache import CachedLLM, MemoryLLMCache
+from app.llm.client import PURPOSE_EXPLAIN
+from app.llm.explain import (
+    explain_decision,
+    explanation_is_valid,
+    template_explanation,
+)
 from app.models.trace import Decision, DecisionLabel, DecisionTrace, Reason, ReasonCode
 
 
@@ -39,3 +47,44 @@ def test_opening_states_the_label_and_every_reason_follows(
     stages = rohan_trace.stages.model_copy(update={"decision": decision})
 
     assert template_explanation(stages).text == f"{opening} First reason. Second reason."
+
+
+def test_explainer_validates_good_text(rohan_trace: DecisionTrace) -> None:
+    text = template_explanation(rohan_trace.stages).text
+    assert explanation_is_valid(text, rohan_trace.stages)
+
+
+def test_explainer_rejects_wrong_number(rohan_trace: DecisionTrace) -> None:
+    class WrongNumberLLM:
+        model_name = "stub"
+
+        def complete(
+            self, purpose: str, system: str, prompt: str, schema: dict[str, Any]
+        ) -> dict[str, Any]:
+            assert purpose == PURPOSE_EXPLAIN
+            return {
+                "text": (
+                    "Decision: refer to a human underwriter. "
+                    "Calibrated repayment probability is 0.999999."
+                )
+            }
+
+    explanation = explain_decision(
+        rohan_trace.stages, CachedLLM(WrongNumberLLM(), MemoryLLMCache())
+    )
+    assert explanation.validated is False
+    assert explanation.text == template_explanation(rohan_trace.stages).text
+
+
+def test_explainer_rejects_unknown_claim_id(rohan_trace: DecisionTrace) -> None:
+    class FakeClaimLLM:
+        model_name = "stub"
+
+        def complete(
+            self, purpose: str, system: str, prompt: str, schema: dict[str, Any]
+        ) -> dict[str, Any]:
+            return {"text": ("Decision: refer to a human underwriter. See claim clm_deadbeefdead.")}
+
+    explanation = explain_decision(rohan_trace.stages, CachedLLM(FakeClaimLLM(), MemoryLLMCache()))
+    assert explanation.validated is False
+    assert "clm_deadbeefdead" not in explanation.text
