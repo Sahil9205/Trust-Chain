@@ -7,7 +7,11 @@
     python scripts/tasks.py experiment   run the evaluation pipeline (Phase 4)
     python scripts/tasks.py demo         prepare and launch the demo (Phase 8)
 
-`make <task>` and `.\\tasks.ps1 <task>` are thin wrappers around this file.
+Options after `seed`, `experiment` or `demo` are passed on to the backend command line,
+for example `python scripts/tasks.py experiment --fast --reset`.
+
+`make <task>` and `.\\tasks.ps1 <task>` are thin wrappers around this file. With make,
+options go in ARGS: `make experiment ARGS="--fast --reset"`.
 """
 
 import argparse
@@ -88,10 +92,10 @@ def test() -> int:
     return 0
 
 
-def cli(command: str) -> int:
-    """Forward a task to the backend CLI (python -m app.cli <command>)."""
+def cli(command: str, arguments: list[str]) -> int:
+    """Forward a task and its options to the backend CLI (python -m app.cli <command> ...)."""
     _require_installed(frontend=False)
-    return _run([str(VENV_PYTHON), "-m", "app.cli", command], BACKEND)
+    return _run([str(VENV_PYTHON), "-m", "app.cli", command, *arguments], BACKEND)
 
 
 def _spawn(cmd: list[str], cwd: Path) -> subprocess.Popen[bytes]:
@@ -151,15 +155,15 @@ def dev() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="TrustChain AI project tasks")
     parser.add_argument("task", choices=["install", "dev", "test", "seed", "experiment", "demo"])
-    task = parser.parse_args().task
+    # Anything after the task goes to the backend CLI: `tasks.py experiment --fast --reset`.
+    arguments, forwarded = parser.parse_known_args()
+    task = arguments.task
 
-    if task == "install":
-        return install()
-    if task == "dev":
-        return dev()
-    if task == "test":
-        return test()
-    return cli(task)
+    if task in ("install", "dev", "test"):
+        if forwarded:
+            parser.error(f"'{task}' takes no options: {' '.join(forwarded)}")
+        return {"install": install, "dev": dev, "test": test}[task]()
+    return cli(task, forwarded)
 
 
 if __name__ == "__main__":

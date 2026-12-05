@@ -9,5 +9,6 @@ endif
 
 .PHONY: install dev test seed experiment demo
 
+# Options for seed, experiment and demo go in ARGS: make experiment ARGS="--fast --reset"
 install dev test seed experiment demo:
-	$(PYTHON) scripts/tasks.py $@
+	$(PYTHON) scripts/tasks.py $@ $(ARGS)

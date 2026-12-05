@@ -1,8 +1,8 @@
 """Command-line entry point: `python -m app.cli <command>`.
 
-`seed`, `decide`, `verify` and `replay` are implemented. `experiment` and `demo` are
-registered now, so the task runner and the documentation stay stable, and each is filled in
-by the phase that builds it.
+`seed`, `decide`, `verify`, `replay`, `experiment`, `report` and `wow-pair` are
+implemented. `demo` is registered now, so the task runner and the documentation stay
+stable, and is filled in by the phase that builds it.
 """
 
 import argparse
@@ -19,6 +19,7 @@ from app.domain.base import PolicyPackError
 from app.domain.loan import LoanDomainPack
 from app.models.events import EventType
 from app.models.trace import DecisionLabel, DecisionTrace, ReplayResult
+from app.report import format_report, format_wow_pair
 from app.services.bootstrap import ensure_v0
 from app.services.decisions import (
     ApplicationConflictError,
@@ -30,13 +31,27 @@ from app.services.decisions import (
     run_decision,
     submit_application,
 )
+from app.services.experiment import (
+    BOOTSTRAP_RESAMPLES,
+    FAST_BOOTSTRAP_RESAMPLES,
+    RESULT_FILE_NAME,
+    ExperimentConfig,
+    LogNotEmptyError,
+    load_result,
+    run_experiment,
+    write_result,
+)
+from app.services.wow_pair import wow_pair_for_log
 from app.sim.cohorts import COHORTS, CohortSpec, CohortSummary, build_cohort, save_cohort, summarize
 from app.sim.generator import SimConfig, solve_b0
 
 # command -> phase that implements it
-PENDING_COMMANDS: dict[str, int] = {"experiment": 4, "demo": 8}
+PENDING_COMMANDS: dict[str, int] = {"demo": 8}
 
 DATABASE_FILE_NAME = "trustchain.db"
+RESULTS_DIR_NAME = "results"
+# SQLite keeps these next to a database in WAL mode.
+DATABASE_SIDE_FILES = ("-wal", "-shm")
 
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -98,9 +113,64 @@ def build_parser() -> argparse.ArgumentParser:
     replay_target.add_argument("--all", action="store_true", help="replay every stored decision")
     _add_location_arguments(replay_parser)
 
+    experiment = subparsers.add_parser(
+        "experiment",
+        help=(
+            "run the learning experiment from an empty audit log: decide cohort L, learn "
+            "from its outcomes, measure on held-out cohort H, write the result file"
+        ),
+    )
+    experiment.add_argument(
+        "--fast",
+        action="store_true",
+        help=(
+            f"{FAST_BOOTSTRAP_RESAMPLES} bootstrap resamples instead of {BOOTSTRAP_RESAMPLES}, "
+            "for development"
+        ),
+    )
+    experiment.add_argument(
+        "--bootstrap",
+        type=_positive_int,
+        default=None,
+        help="number of bootstrap resamples (overrides --fast)",
+    )
+    experiment.add_argument(
+        "--reset",
+        action="store_true",
+        help="delete the existing audit log first; without it a log that holds events is refused",
+    )
+    experiment.add_argument("--out", type=Path, default=None, help=_RESULT_FILE_HELP)
+    _add_location_arguments(experiment)
+
+    report = subparsers.add_parser(
+        "report", help="print the summary of an experiment result file without running anything"
+    )
+    report.add_argument("--results", type=Path, default=None, help=_RESULT_FILE_HELP)
+    report.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help=f"read the result file from {RESULTS_DIR_NAME}/ inside this directory",
+    )
+
+    wow_pair = subparsers.add_parser(
+        "wow-pair",
+        help=(
+            "search the held-out decisions in the audit log for the illustration pair and "
+            "print which criteria the best candidate meets"
+        ),
+    )
+    _add_location_arguments(wow_pair)
+
     for name, phase in PENDING_COMMANDS.items():
         subparsers.add_parser(name, help=f"not implemented until Phase {phase}")
     return parser
+
+
+_RESULT_FILE_HELP = (
+    f"result file (default: {RESULT_FILE_NAME} in the RESULTS_DIR setting, or in "
+    f"{RESULTS_DIR_NAME}/ inside --data-dir when that is given)"
+)
 
 
 def _add_location_arguments(parser: argparse.ArgumentParser) -> None:
@@ -229,11 +299,15 @@ def _format_decisions(traces: Sequence[DecisionTrace]) -> str:
 
 def _settings_for(data_dir: Path | None, db: Path | None) -> Settings:
     """Settings with the command-line locations applied. With only `--data-dir`, the
-    database goes inside that directory, so one flag moves everything."""
+    database and the results go inside that directory, so one flag moves everything."""
     settings = get_settings()
     if data_dir is not None:
         settings = settings.model_copy(
-            update={"data_dir": data_dir, "db_path": data_dir / DATABASE_FILE_NAME}
+            update={
+                "data_dir": data_dir,
+                "db_path": data_dir / DATABASE_FILE_NAME,
+                "results_dir": data_dir / RESULTS_DIR_NAME,
+            }
         )
     if db is not None:
         settings = settings.model_copy(update={"db_path": db})
@@ -357,8 +431,102 @@ def run_replay(trace_id: str | None, data_dir: Path | None, db: Path | None) -> 
     return EXIT_OK if not mismatches else EXIT_FAILED
 
 
+def _delete_database(path: Path) -> None:
+    """Remove an audit log and the files SQLite keeps beside it."""
+    for file in (path, *(path.with_name(path.name + suffix) for suffix in DATABASE_SIDE_FILES)):
+        file.unlink(missing_ok=True)
+
+
+def _progress(message: str) -> None:
+    """Progress goes to stderr, so stdout holds the report and nothing else."""
+    print(message, file=sys.stderr, flush=True)
+
+
+def run_experiment_command(
+    fast: bool,
+    bootstrap: int | None,
+    reset: bool,
+    out: Path | None,
+    data_dir: Path | None,
+    db: Path | None,
+) -> int:
+    settings = _settings_for(data_dir, db)
+    out = out or settings.results_dir / RESULT_FILE_NAME
+    resamples = bootstrap or (FAST_BOOTSTRAP_RESAMPLES if fast else BOOTSTRAP_RESAMPLES)
+    try:
+        # Checked before the database is touched: a run that cannot start leaves nothing.
+        missing = [
+            _display_path(path)
+            for path in (settings.cohorts_dir / f"{name}.jsonl" for name in COHORTS)
+            if not path.exists()
+        ]
+        if missing:
+            raise FileNotFoundError(
+                f"Cohort files not found: {', '.join(missing)}. Run the 'seed' command first."
+            )
+        if reset:
+            _delete_database(settings.db_path)
+        elif settings.db_path.exists() and (events := SqliteEventStore(settings.db_path).count()):
+            raise FileExistsError(
+                f"The audit log at {_display_path(settings.db_path)} already holds {events} "
+                "events. The experiment starts from an empty log: pass --reset to delete "
+                "this one, or --db to write to another file."
+            )
+        store = SqliteEventStore(settings.db_path)
+        result = run_experiment(
+            store, settings, ExperimentConfig(bootstrap_resamples=resamples), _progress
+        )
+        write_result(result, out)
+        verification = store.verify()
+    except (
+        PolicyPackError,
+        FileNotFoundError,
+        FileExistsError,
+        StoreError,
+        LookupError,
+        LogNotEmptyError,
+    ) as error:
+        print(error, file=sys.stderr)
+        return EXIT_FAILED
+
+    print(format_report(result))
+    print()
+    print(f"Result file: {_display_path(out)}")
+    print(f"Audit log: {_display_path(settings.db_path)}")
+    print(f"Audit chain ok: {str(verification.ok).lower()} ({verification.checked} events checked)")
+    return EXIT_OK if verification.ok else EXIT_FAILED
+
+
+def run_report(results: Path | None, data_dir: Path | None) -> int:
+    path = results or _settings_for(data_dir, None).results_dir / RESULT_FILE_NAME
+    try:
+        result = load_result(path)
+    except (FileNotFoundError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return EXIT_FAILED
+    print(format_report(result))
+    return EXIT_OK
+
+
+def run_wow_pair(data_dir: Path | None, db: Path | None) -> int:
+    settings = _settings_for(data_dir, db)
+    try:
+        search = wow_pair_for_log(_existing_store(settings), settings.cohorts_dir)
+    except (FileNotFoundError, StoreError, LookupError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return EXIT_FAILED
+    # Not finding a pair is a result, not a failure: the search ran and says what it saw.
+    print(format_wow_pair(search))
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    args, _extra = build_parser().parse_known_args(argv)
+    parser = build_parser()
+    args, extra = parser.parse_known_args(argv)
+    if extra and args.command not in PENDING_COMMANDS:
+        # A mistyped option must not be dropped silently: `experiment --bootstap 50`
+        # would otherwise run with the default and look as if it had obeyed.
+        parser.error(f"unrecognized arguments: {' '.join(extra)}")
     if args.command == "seed":
         return run_seed(args.size, args.data_dir)
     if args.command == "decide":
@@ -369,6 +537,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_verify(args.data_dir, args.db)
     if args.command == "replay":
         return run_replay(args.trace_id, args.data_dir, args.db)
+    if args.command == "experiment":
+        return run_experiment_command(
+            args.fast, args.bootstrap, args.reset, args.out, args.data_dir, args.db
+        )
+    if args.command == "report":
+        return run_report(args.results, args.data_dir)
+    if args.command == "wow-pair":
+        return run_wow_pair(args.data_dir, args.db)
 
     phase = PENDING_COMMANDS[args.command]
     print(f"'{args.command}' is not implemented until Phase {phase}.", file=sys.stderr)
