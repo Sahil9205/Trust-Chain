@@ -2,12 +2,14 @@
 
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
 from fastapi.testclient import TestClient
 
+from app.audit.store import SqliteEventStore
 from app.config import REPO_ROOT, Settings
 from app.domain.base import load_policy_pack
 from app.domain.loan import ATTRIBUTE_UNITS, FEATURE_NAMES, LoanDomainPack
@@ -144,21 +146,50 @@ def params_v0(policy_pack: PolicyPack, risk_model: RiskModelArtifact) -> Params:
     return build_params_v0(policy_pack, risk_model, AS_OF)
 
 
-@pytest.fixture
-def rohan(make_application: Callable[..., Application]) -> tuple[Application, tuple[Claim, ...]]:
+def rohan_case(
+    application_id: str = "T-0001", *, employer_tenure: float = 8, bureau_score: float = 760
+) -> tuple[Application, tuple[Claim, ...]]:
     """The Rohan case from the Phase 2 document: a healthy applicant who says he has been
-    in his job for 36 months, while his employer confirms 8."""
-    application = make_application(requested_amount=200_000, tenor_months=36, annual_rate=0.14)
+    in his job for 36 months, while his employer confirms 8. Under the shipped pack and
+    the hand-written risk model he is referred (the SOFT tenure rule fails).
+
+    The two arguments give the other labels from the same applicant: an employer who
+    confirms 36 months makes him an approval, and a bureau score of 600 a rejection.
+    """
+    application = Application(
+        application_id=application_id,
+        requested_amount=200_000,
+        tenor_months=36,
+        annual_rate=0.14,
+        as_of=AS_OF,
+    )
+
+    def claim(source: SourceType, attribute: Attribute, value: float, age_days: float) -> Claim:
+        return make_claim(
+            source, attribute, value, age_days=age_days, application_id=application_id
+        )
+
     claims = (
-        make_claim(SourceType.SELF_DECLARED, Attribute.MONTHLY_INCOME, 80_000),
-        make_claim(SourceType.SELF_DECLARED, Attribute.TENURE_MONTHS, 36),
-        make_claim(SourceType.SELF_DECLARED, Attribute.EXISTING_EMI, 5_000),
-        make_claim(SourceType.SALARY_SLIP, Attribute.MONTHLY_INCOME, 80_500, age_days=12),
-        make_claim(SourceType.EMPLOYER_VERIFICATION, Attribute.TENURE_MONTHS, 8, age_days=3),
-        make_claim(SourceType.BUREAU_API, Attribute.BUREAU_SCORE, 760, age_days=5),
-        make_claim(SourceType.BUREAU_API, Attribute.EXISTING_EMI, 5_100, age_days=5),
+        claim(SourceType.SELF_DECLARED, Attribute.MONTHLY_INCOME, 80_000, 0),
+        claim(SourceType.SELF_DECLARED, Attribute.TENURE_MONTHS, 36, 0),
+        claim(SourceType.SELF_DECLARED, Attribute.EXISTING_EMI, 5_000, 0),
+        claim(SourceType.SALARY_SLIP, Attribute.MONTHLY_INCOME, 80_500, 12),
+        claim(SourceType.EMPLOYER_VERIFICATION, Attribute.TENURE_MONTHS, employer_tenure, 3),
+        claim(SourceType.BUREAU_API, Attribute.BUREAU_SCORE, bureau_score, 5),
+        claim(SourceType.BUREAU_API, Attribute.EXISTING_EMI, 5_100, 5),
     )
     return application, claims
+
+
+@pytest.fixture
+def rohan() -> tuple[Application, tuple[Claim, ...]]:
+    return rohan_case()
+
+
+@pytest.fixture
+def store(tmp_path: Path) -> SqliteEventStore:
+    """An empty audit log in its own temporary database file."""
+    return SqliteEventStore(tmp_path / "audit.db")
 
 
 @pytest.fixture

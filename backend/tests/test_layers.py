@@ -4,8 +4,10 @@
     domain    may import models
     engine    may import models and domain
     learning  may import models, domain and engine
+    audit     may import models
 
-So ground truth (`app.sim`) and all I/O packages are unreachable from the layers that decide.
+So ground truth (`app.sim`) and all I/O packages are unreachable from the layers that decide,
+and the audit log knows nothing about how decisions are made: it stores and verifies events.
 """
 
 import ast
@@ -21,6 +23,7 @@ ALLOWED: dict[str, set[str]] = {
     "domain": {"models", "domain"},
     "engine": {"models", "domain", "engine"},
     "learning": {"models", "domain", "engine", "learning"},
+    "audit": {"models", "audit"},
 }
 
 
