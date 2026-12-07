@@ -3,9 +3,12 @@
 import type { ButtonHTMLAttributes } from "react";
 
 const variants = {
-  primary: "bg-info/20 text-foreground border-info/40 hover:bg-info/30",
-  ghost: "bg-transparent text-foreground border-border hover:bg-surface-2",
-  danger: "bg-reject/15 text-reject border-reject/40 hover:bg-reject/25",
+  primary:
+    "bg-foreground text-surface border-foreground hover:bg-foreground/90 focus-visible:outline-accent",
+  ghost:
+    "bg-surface text-foreground border-border hover:border-foreground/25 hover:bg-surface-2 focus-visible:outline-accent",
+  danger:
+    "bg-reject/10 text-reject border-reject/30 hover:bg-reject/15 focus-visible:outline-reject",
 } as const;
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -25,7 +28,7 @@ export function Button({
     <button
       type="button"
       disabled={disabled || busy}
-      className={`inline-flex items-center justify-center gap-2 rounded-md border px-3 py-1.5 text-sm transition disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`inline-flex h-9 items-center justify-center gap-2 rounded-[var(--radius)] border px-4 text-sm font-medium transition-colors disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${variants[variant]} ${className}`}
       {...rest}
     >
       {busy ? "Working…" : children}

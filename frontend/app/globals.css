@@ -1,34 +1,49 @@
 @import "tailwindcss";
 
-/* TrustChain officer console — deep navy / charcoal; status colors reserved. */
+/*
+  TrustChain officer console — trial palette (owner swatch).
+  Active: ink #000000 · maroon #830000 · mid #BC0202 · red #FF0000.
+  Previous (earth, restore if this fails):
+    ink #1F150C · brown #412D15 · sand #E1DCC9
+    --surface-2: #faf9f6; --approve: #2f6b4f; --refer: #9a6b24; --reject: #9b3a2f;
+*/
 :root {
-  color-scheme: dark;
-  --background: #0a101c;
-  --surface: #121a2b;
-  --surface-2: #182234;
-  --border: #2a3a55;
-  --foreground: #e8eef8;
-  --muted: #8b9bb8;
-  --approve: #34d399;
-  --refer: #fbbf24;
-  --reject: #f87171;
-  --ok: #34d399;
-  --bad: #f87171;
-  --info: #60a5fa;
-  --source-self: #7dd3fc;
-  --source-slip: #a78bfa;
-  --source-itr: #f9a8d4;
-  --source-employer: #5eead4;
-  --source-bureau: #fdba74;
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #faf6f6;
+  --sand: #f0e4e4;
+  --border: color-mix(in srgb, #000000 10%, transparent);
+  --foreground: #000000;
+  --muted: color-mix(in srgb, #000000 48%, #ffffff);
+  --accent: #830000;
+  --accent-ink: #830000;
+  /* Semantic labels stay distinct: approve ≠ red family */
+  --approve: #1f6b45;
+  --refer: #bc0202;
+  --reject: #ff0000;
+  --ok: #1f6b45;
+  --bad: #ff0000;
+  --info: #830000;
+  --source-self: #830000;
+  --source-slip: #bc0202;
+  --source-itr: #a01010;
+  --source-employer: #5a2020;
+  --source-bureau: #000000;
+  --radius: 10px;
+  --shadow: none;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-sand: var(--sand);
   --color-border: var(--border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-approve: var(--approve);
   --color-refer: var(--refer);
   --color-reject: var(--reject);
@@ -40,12 +55,18 @@
   --color-source-itr: var(--source-itr);
   --color-source-employer: var(--source-employer);
   --color-source-bureau: var(--source-bureau);
-  --font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Menlo, Consolas, monospace;
-  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-manrope), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Consolas, monospace;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
+  background: #ffffff;
   color: var(--foreground);
   font-family: var(--font-sans);
   min-height: 100vh;
@@ -54,4 +75,18 @@ body {
 .tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

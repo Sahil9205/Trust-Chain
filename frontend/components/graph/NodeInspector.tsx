@@ -55,7 +55,7 @@ export function NodeInspector({
       </dl>
       {related.length > 0 ? (
         <div className="mt-4">
-          <p className="text-xs uppercase tracking-wide text-muted">Conflicts</p>
+          <p className="text-xs text-muted">Conflicts</p>
           <ul className="mt-2 space-y-1 text-xs text-muted">
             {related.map((c) => (
               <li key={`${c.attribute}-${c.resolved_to}`}>

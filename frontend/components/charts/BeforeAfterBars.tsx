@@ -25,8 +25,8 @@ export function BeforeAfterBars({
           <YAxis tick={{ fill: "var(--muted)", fontSize: 11 }} />
           <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)" }} />
           <Legend />
-          <Bar dataKey="v0" fill="var(--info)" name="v0" />
-          <Bar dataKey="v1" fill="var(--approve)" name="v1" />
+          <Bar dataKey="v0" fill="var(--foreground)" name="v0" fillOpacity={0.75} />
+          <Bar dataKey="v1" fill="var(--accent)" name="v1" />
         </BarChart>
       </ResponsiveContainer>
     </div>

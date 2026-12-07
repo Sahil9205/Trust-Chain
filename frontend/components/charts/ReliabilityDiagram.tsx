@@ -48,8 +48,8 @@ export function ReliabilityDiagram({
           <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)" }} />
           <Legend />
           <Line type="linear" dataKey="diagonal" stroke="var(--muted)" dot={false} name="diagonal" />
-          <Line type="monotone" dataKey="v0" stroke="var(--info)" name="v0" />
-          <Line type="monotone" dataKey="v1" stroke="var(--approve)" name="v1" />
+          <Line type="monotone" dataKey="v0" stroke="var(--foreground)" name="v0" />
+          <Line type="monotone" dataKey="v1" stroke="var(--accent-ink)" name="v1" />
         </LineChart>
       </ResponsiveContainer>
     </div>

@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Hide the Next.js "N" / preferences indicator in the browser corner during demos.
+  devIndicators: false,
 };
 
 export default nextConfig;

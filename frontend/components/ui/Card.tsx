@@ -12,14 +12,16 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-lg border border-border bg-surface ${className}`}>
+    <section
+      className={`rounded-[var(--radius)] border border-border bg-white ${className}`}
+    >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          {title ? <h2 className="text-sm font-medium tracking-wide">{title}</h2> : <span />}
+        <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+          {title ? <h2 className="text-sm font-semibold text-foreground">{title}</h2> : <span />}
           {action}
         </header>
       )}
-      <div className="p-4">{children}</div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }

@@ -52,7 +52,7 @@ export default function AuditPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-xl font-semibold">Audit</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Audit</h1>
         <p className="mt-1 text-sm text-muted">Tamper-evident event log status and history.</p>
       </header>
 

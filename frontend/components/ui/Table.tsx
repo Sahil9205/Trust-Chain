@@ -10,7 +10,7 @@ export function Table({ children }: { children: ReactNode }) {
 
 export function Th({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <th className={`border-b border-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted ${className}`}>
+    <th className={`border-b border-border px-3 py-2.5 text-sm font-bold text-foreground ${className}`}>
       {children}
     </th>
   );

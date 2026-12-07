@@ -75,7 +75,7 @@ export default function LearningPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-xl font-semibold">Learning</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Learning</h1>
         <p className="mt-1 text-sm text-muted">
           Held-out cohort H, n={cohorts.H?.size ?? "—"}, shadow-mode learning, synthetic data.
         </p>
@@ -177,7 +177,7 @@ function DiffBlock({
 }) {
   return (
     <div className="rounded border border-border bg-background p-3 text-sm">
-      <p className="text-xs uppercase tracking-wide text-muted">{title}</p>
+      <p className="text-sm text-muted">{title}</p>
       <p className="tabular mt-2 text-lg">
         {formatProbability(v0)} → {formatProbability(v1)}
       </p>

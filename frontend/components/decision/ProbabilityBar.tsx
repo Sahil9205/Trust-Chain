@@ -23,7 +23,7 @@ export function ProbabilityBar({ calibration }: { calibration: Calibration | nul
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <span className="tabular text-2xl font-semibold">{formatProbability(p)}</span>
         {uncalibrated ? (
-          <span className="text-xs uppercase tracking-wide text-refer">uncalibrated</span>
+          <span className="text-xs text-refer">Uncalibrated</span>
         ) : (
           <span className="tabular text-xs text-muted">
             [{formatProbability(lo)}, {formatProbability(hi)}] · n={calibration.bin_n}

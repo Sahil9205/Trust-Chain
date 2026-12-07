@@ -48,10 +48,10 @@ export function LearningCurve({ points }: { points: Point[] }) {
           <YAxis tick={{ fill: "var(--muted)", fontSize: 11 }} />
           <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)" }} />
           <Legend />
-          <Area dataKey="eceHi" stroke="none" fill="var(--info)" fillOpacity={0.12} name="ECE band" />
+          <Area dataKey="eceHi" stroke="none" fill="var(--accent)" fillOpacity={0.18} name="ECE band" />
           <Area dataKey="eceLo" stroke="none" fill="var(--background)" fillOpacity={1} legendType="none" />
-          <Line type="monotone" dataKey="ece" stroke="var(--info)" name="ECE" />
-          <Line type="monotone" dataKey="brier" stroke="var(--refer)" name="Brier" />
+          <Line type="monotone" dataKey="ece" stroke="var(--accent-ink)" name="ECE" />
+          <Line type="monotone" dataKey="brier" stroke="var(--reject)" name="Brier" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>

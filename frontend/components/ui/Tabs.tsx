@@ -24,9 +24,9 @@ export function Tabs({
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(item.id)}
-            className={`px-3 py-2 text-sm transition ${
+            className={`px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               selected
-                ? "border-b-2 border-info text-foreground"
+                ? "border-b-2 border-accent text-foreground"
                 : "text-muted hover:text-foreground"
             }`}
           >

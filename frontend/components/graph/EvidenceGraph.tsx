@@ -127,7 +127,7 @@ export function EvidenceGraph({ graph, provenance, conflicts, missing }: Props) 
           onNodeClick={onNodeClick}
           proOptions={{ hideAttribution: true }}
         >
-          <Background color="#2a3a55" gap={18} />
+          <Background color="#000000" gap={20} size={1} className="opacity-15" />
           <Controls />
         </ReactFlow>
       </div>

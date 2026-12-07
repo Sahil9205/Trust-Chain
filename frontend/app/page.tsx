@@ -70,10 +70,10 @@ export default function OverviewPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <header>
-        <h1 className="text-xl font-semibold">Overview</h1>
-        <p className="mt-1 text-sm text-muted">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Overview</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
           Held-out metrics and the audit head for the current experiment.
         </p>
       </header>
@@ -92,6 +92,7 @@ export default function OverviewPage() {
         <Card title="Pipeline actions">
           <div className="flex flex-wrap gap-2">
             <Button
+              variant="primary"
               busy={action.kind === "busy" && action.label === "Generate cohort"}
               onClick={() =>
                 runAction("Generate cohort", () =>
@@ -162,12 +163,20 @@ export default function OverviewPage() {
         ) : (
           <ul className="divide-y divide-border">
             {decisions.data.items.map((item) => (
-              <li key={item.trace_id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
-                <Link className="font-mono text-info hover:underline" href={`/decisions/${item.trace_id}`}>
+              <li
+                key={item.trace_id}
+                className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm"
+              >
+                <Link
+                  className="font-mono font-bold text-accent-ink hover:underline"
+                  href={`/decisions/${item.trace_id}`}
+                >
                   {item.application_id}
                 </Link>
                 <DecisionBadge label={item.label} />
-                <span className="tabular text-muted">{formatProbability(item.p_cal)}</span>
+                <span className="tabular font-bold text-foreground">
+                  {formatProbability(item.p_cal)}
+                </span>
               </li>
             ))}
           </ul>
@@ -180,8 +189,9 @@ export default function OverviewPage() {
 function Kpi({ title, value }: { title: string; value: string }) {
   return (
     <Card>
-      <p className="text-xs uppercase tracking-wide text-muted">{title}</p>
-      <p className="tabular mt-2 text-xl font-semibold">{value}</p>
+      <p className="text-sm text-muted">{title}</p>
+      <p className="tabular mt-3 text-2xl font-bold tracking-tight text-foreground">{value}</p>
+      <div className="mt-4 h-1 w-10 rounded-full bg-sand" aria-hidden />
     </Card>
   );
 }
