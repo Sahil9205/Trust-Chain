@@ -98,6 +98,15 @@ def build_parser() -> argparse.ArgumentParser:
     verify_parser = subparsers.add_parser(
         "verify", help="check the hash chain of the audit log from the first event to the last"
     )
+    verify_parser.add_argument(
+        "--expect",
+        metavar="HASH",
+        default=None,
+        help=(
+            "fail if the current head hash differs from this value (an external anchor; "
+            "catches a full consistent rewrite that plain verify cannot see)"
+        ),
+    )
     _add_location_arguments(verify_parser)
 
     replay_parser = subparsers.add_parser(
@@ -410,7 +419,7 @@ def run_decide(
     return EXIT_OK
 
 
-def run_verify(data_dir: Path | None, db: Path | None) -> int:
+def run_verify(data_dir: Path | None, db: Path | None, expect: str | None = None) -> int:
     settings = _settings_for(data_dir, db)
     try:
         result = _existing_store(settings).verify()
@@ -427,7 +436,19 @@ def run_verify(data_dir: Path | None, db: Path | None) -> int:
         lines.append(f"reason: {result.reason.value}")
         lines.append(f"last good hash: {result.last_good_hash}")
     print("\n".join(lines))
-    return EXIT_OK if result.ok else EXIT_FAILED
+    if not result.ok:
+        return EXIT_FAILED
+    if expect is not None and result.last_good_hash != expect:
+        print(
+            f"head hash does not match --expect:\n"
+            f"  expected: {expect}\n"
+            f"  actual:   {result.last_good_hash}",
+            file=sys.stderr,
+        )
+        return EXIT_FAILED
+    if expect is not None:
+        print("expect: matched")
+    return EXIT_OK
 
 
 def _format_replay(result: ReplayResult) -> str:
@@ -593,7 +614,7 @@ def run_demo(
                 file=sys.stderr,
             )
             return EXIT_FAILED
-        code = run_verify(data_dir, db)
+        code = run_verify(data_dir, db, expect=None)
         if code != EXIT_OK:
             return code
         print()
@@ -636,7 +657,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.application_id, args.cohort, args.n, args.summary, args.data_dir, args.db
         )
     if args.command == "verify":
-        return run_verify(args.data_dir, args.db)
+        return run_verify(args.data_dir, args.db, args.expect)
     if args.command == "replay":
         return run_replay(args.trace_id, args.data_dir, args.db)
     if args.command == "experiment":

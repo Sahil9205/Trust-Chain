@@ -466,6 +466,23 @@ def test_verify_reports_an_intact_chain(seeded: Path, capsys: pytest.CaptureFixt
     ]
 
 
+def test_verify_expect_matches_and_rejects_a_wrong_anchor(
+    seeded: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cli.main(["decide", "--cohort", "H", "--n", "3", "--summary", "--data-dir", str(seeded)])
+    capsys.readouterr()
+    head = SqliteEventStore(seeded / "trustchain.db").head()
+    assert head is not None
+
+    assert cli.main(["verify", "--data-dir", str(seeded), "--expect", head.hash]) == 0
+    assert "expect: matched" in capsys.readouterr().out
+
+    assert cli.main(["verify", "--data-dir", str(seeded), "--expect", "0" * 64]) == 1
+    err = capsys.readouterr().err
+    assert "does not match --expect" in err
+    assert head.hash in err
+
+
 def test_verify_names_the_first_broken_event_and_fails(
     seeded: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
