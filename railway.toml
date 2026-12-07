@@ -1,0 +1,19 @@
+# Backend API on Railway. Build context = repo root (needed by backend/Dockerfile).
+# Dashboard: leave Root Directory empty; do not use Railpack for this service.
+# Frontend stays on Vercel.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "backend/Dockerfile"
+watchPatterns = [
+  "backend/**",
+  "policy_packs/**",
+  "results/**",
+  "railway.toml",
+]
+
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

@@ -155,8 +155,11 @@ recorded video. Deploy only after the video exists.
 Checklist (Sahil):
 
 1. Record and link the video above.
-2. Backend: connect the GitHub repo to Railway → Dockerfile path `backend/Dockerfile` →
-   root as build context if the host allows, or build locally and push the image.
+2. Backend: connect the GitHub repo to Railway. Leave **Root Directory** empty (repo
+   root). Use the Dockerfile builder — repo root [`railway.toml`](railway.toml) sets
+   `dockerfilePath = backend/Dockerfile`. Or set service variable
+   `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`. Do **not** rely on Railpack at the
+   monorepo root (it cannot pick a language).
 3. Set backend env: `APP_ENV=prod`, `LLM_PROVIDER=mock`, `CORS_ORIGINS` = the Vercel URL.
    Attach a volume at `/app/data` so the audit DB survives restarts.
 4. Frontend: Vercel project on `frontend/` → set `NEXT_PUBLIC_API_URL` to the Railway URL
