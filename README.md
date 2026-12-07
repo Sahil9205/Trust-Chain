@@ -95,16 +95,16 @@ Fixture-only UI: `NEXT_PUBLIC_USE_FIXTURES=1`.
 
 ## Evaluation (measured)
 
-Numbers below are from the committed [`results/experiment.json`](results/experiment.json)
-(generated 2026-12-05, 1,000 bootstrap resamples, cohorts S=800 / L=300 / H=300).
-`make demo` uses a **fast** experiment (200 resamples) by default so the UI starts
-sooner: **point estimates match** a full run; confidence intervals are wider. For
-intervals that match this README exactly, run `python scripts/tasks.py experiment --reset`.
+Numbers below are from [`results/experiment.json`](results/experiment.json)
+(generated 2026-12-07, 1,000 bootstrap resamples, cohorts S=800 / L=300 / H=300).
+After you commit leftover code, re-run `python scripts/tasks.py experiment --reset` once
+so `code_dirty` becomes false. `make demo` uses a **fast** experiment (200 resamples)
+by default: point estimates stay in the same ballpark; intervals are wider.
 
 | Metric on held-out H | v0 | v1 | Δ (v1 − v0) | 95% CI excludes 0? |
 |---|---:|---:|---:|---|
-| ECE | 0.0324 | 0.0317 | −0.0007 | **No** (CI [−0.0282, +0.0212]) |
-| Brier | 0.0940 | 0.1036 | +0.0095 | **Yes** (worse; CI [+0.0025, +0.0162]) |
+| ECE | 0.0328 | 0.0317 | −0.0011 | **No** (CI [−0.0286, +0.0207]) |
+| Brier | 0.0942 | 0.1036 | +0.0094 | **Yes** (worse; CI [+0.0022, +0.0161]) |
 | AUC | 0.778 | 0.735 | — | (no bootstrap CI in file) |
 
 Learning did **not** improve the held-out result. Ablations point at the calibration
@@ -121,28 +121,53 @@ Caveats the judges should hear:
   caught only if a head hash was anchored elsewhere.
 - Effect sizes are reported with intervals; where an interval includes zero, we say so.
 
+## Docs (in repo)
+
+| Doc | What it covers |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, pipeline, audit chain, measured throughput |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | Protocol and held-out numbers (from `results/experiment.json`) |
+| [docs/TRACE_SCHEMA.md](docs/TRACE_SCHEMA.md) | Decision-trace fields |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Exact three-minute walkthrough |
+
 ## Demo video
 
-Three-minute walkthrough: Overview KPIs (honest “learning did not help”) → decision
-with conflict (Rohan / conflict row) → graph + counterfactuals → Learning page →
-Audit verify (and tamper demo only in `APP_ENV=dev`). **Link:** _Sahil adds the
-public URL after recording_ (video file stored outside this repository).
+Follow [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). **Link:** _paste public URL after
+recording_ (keep the video file outside this repository).
+
+After a live demo, pin the audit head somewhere outside the DB:
+
+```bash
+python -m app.cli verify                  # note the head hash
+python -m app.cli verify --expect <HASH>  # later: fails if the log was fully rewritten
+```
 
 ## Deployment
 
-| Part | Target | Notes |
+| Part | Target | Env |
 |---|---|---|
-| Backend | Container host (e.g. Railway) via [`backend/Dockerfile`](backend/Dockerfile) | `APP_ENV=prod`, `LLM_PROVIDER=mock`, `CORS_ORIGINS` = frontend URL. Volume optional; without one the entrypoint seeds + fast-experiments on first start. |
-| Frontend | Vercel | `NEXT_PUBLIC_API_URL` = backend URL |
+| Backend | Railway (or any Docker host) via [`backend/Dockerfile`](backend/Dockerfile) | `APP_ENV=prod`, `LLM_PROVIDER=mock`, `CORS_ORIGINS=https://YOUR_VERCEL_URL` |
+| Frontend | Vercel | `NEXT_PUBLIC_API_URL=https://YOUR_API_URL` |
 
-**Status:** deployment account actions are owner-operated. **Fallback taken for
-submission readiness:** local `make demo` + recorded video. Deploy when accounts and
-a public remote are ready; until then the README states deployment is not completed.
+**Status:** owner-operated. **Submission fallback:** local `python scripts/tasks.py demo` +
+recorded video. Deploy only after the video exists.
+
+Checklist (Sahil):
+
+1. Record and link the video above.
+2. Backend: connect the GitHub repo to Railway → Dockerfile path `backend/Dockerfile` →
+   root as build context if the host allows, or build locally and push the image.
+3. Set backend env: `APP_ENV=prod`, `LLM_PROVIDER=mock`, `CORS_ORIGINS` = the Vercel URL.
+   Attach a volume at `/app/data` so the audit DB survives restarts.
+4. Frontend: Vercel project on `frontend/` → set `NEXT_PUBLIC_API_URL` to the Railway URL
+   (no trailing slash).
+5. Open the Vercel URL; Overview KPIs and Audit head should load. Tamper demo must be
+   hidden (`APP_ENV=prod`).
 
 ```bash
-# Backend image (from repo root)
+# Local image smoke-test (from repo root)
 docker build -f backend/Dockerfile -t trustchain-api .
-docker run --rm -p 8000:8000 -e APP_ENV=prod -e CORS_ORIGINS=https://YOUR_UI \
+docker run --rm -p 8000:8000 -e APP_ENV=prod -e CORS_ORIGINS=http://localhost:3000 \
   -v trustchain-data:/app/data trustchain-api
 ```
 

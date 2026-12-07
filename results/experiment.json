@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generated_at": "2026-12-05T11:12:09.903660Z",
-    "duration_seconds": 114.1,
-    "code_commit": "eecf841a0a11a2ccf027d54eaa6d985f2b1a7678",
+    "generated_at": "2026-12-07T11:16:58.735610Z",
+    "duration_seconds": 132.8,
+    "code_commit": "999f9057d1d6d8ea5c0ce8bf5b86c04270e87a1a",
     "code_dirty": true,
     "cohort_seeds": {
       "S": 5011,
@@ -65,7 +65,7 @@
     "v0": {
       "version": "v0",
       "parent_version": null,
-      "created_at": "2026-12-05T11:10:15.996449Z",
+      "created_at": "2026-12-07T11:14:46.242316Z",
       "seq": 1,
       "reliabilities": [
         {
@@ -96,6 +96,15 @@
           "ci_hi": 0.8630043377348335
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "alpha": 9.0,
@@ -116,6 +125,15 @@
         {
           "source_type": "EMPLOYER_VERIFICATION",
           "attribute": "tenure_months",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
           "alpha": 8.5,
           "beta": 1.5000000000000002,
           "mean": 0.85,
@@ -158,7 +176,7 @@
     "v1": {
       "version": "v1",
       "parent_version": "v0",
-      "created_at": "2026-12-05T11:11:11.736190Z",
+      "created_at": "2026-12-07T11:15:41.258145Z",
       "seq": 1062,
       "reliabilities": [
         {
@@ -189,6 +207,15 @@
           "ci_hi": 0.8720152673907363
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "alpha": 82.0,
@@ -214,6 +241,15 @@
           "mean": 0.9761904761904762,
           "ci_lo": 0.927095644111703,
           "ci_hi": 0.9982541706151516
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805
         },
         {
           "source_type": "BUREAU_API",
@@ -429,6 +465,18 @@
           "mean_after": 0.8
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "correct": 0,
+          "wrong": 0,
+          "alpha_before": 6.0,
+          "beta_before": 4.0,
+          "alpha_after": 6.0,
+          "beta_after": 4.0,
+          "mean_before": 0.6,
+          "mean_after": 0.6
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "correct": 73,
@@ -465,6 +513,18 @@
           "mean_after": 0.9761904761904762
         },
         {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "correct": 0,
+          "wrong": 0,
+          "alpha_before": 8.5,
+          "beta_before": 1.5000000000000002,
+          "alpha_after": 8.5,
+          "beta_after": 1.5000000000000002,
+          "mean_before": 0.85,
+          "mean_after": 0.85
+        },
+        {
           "source_type": "BUREAU_API",
           "attribute": "bureau_score",
           "correct": 84,
@@ -498,23 +558,23 @@
   "h_metrics": {
     "v0": {
       "n": 300,
-      "ece": 0.03240773697541006,
-      "adaptive_ece": 0.048670526454481604,
-      "brier": 0.09403185793541935,
-      "log_loss": 0.32311730534567384,
-      "auc": 0.7782277050569734,
+      "ece": 0.032758068257272566,
+      "adaptive_ece": 0.04891889445835027,
+      "brier": 0.0942122635007603,
+      "log_loss": 0.32358990843771795,
+      "auc": 0.7774743384499482,
       "unscored": 0,
       "rates": {
         "n": 300,
         "approval": {
-          "numerator": 145,
+          "numerator": 144,
           "denominator": 300,
-          "value": 0.48333333333333334
+          "value": 0.48
         },
         "referral": {
-          "numerator": 52,
+          "numerator": 53,
           "denominator": 300,
-          "value": 0.17333333333333334
+          "value": 0.17666666666666667
         },
         "rejection": {
           "numerator": 103,
@@ -523,8 +583,8 @@
         },
         "bad_approval": {
           "numerator": 7,
-          "denominator": 145,
-          "value": 0.04827586206896552
+          "denominator": 144,
+          "value": 0.04861111111111111
         },
         "good_rejection": {
           "numerator": 75,
@@ -544,14 +604,14 @@
       "rates": {
         "n": 300,
         "approval": {
-          "numerator": 142,
+          "numerator": 141,
           "denominator": 300,
-          "value": 0.47333333333333333
+          "value": 0.47
         },
         "referral": {
-          "numerator": 58,
+          "numerator": 59,
           "denominator": 300,
-          "value": 0.19333333333333333
+          "value": 0.19666666666666666
         },
         "rejection": {
           "numerator": 100,
@@ -560,8 +620,8 @@
         },
         "bad_approval": {
           "numerator": 7,
-          "denominator": 142,
-          "value": 0.04929577464788732
+          "denominator": 141,
+          "value": 0.04964539007092199
         },
         "good_rejection": {
           "numerator": 73,
@@ -649,26 +709,26 @@
     "v1": {
       "n": 300,
       "ece": {
-        "point": -0.0007387004687796003,
-        "mean": -0.004030936339213289,
-        "ci_lo": -0.028218119315115822,
-        "ci_hi": 0.021222697716189974,
+        "point": -0.0010890317506421082,
+        "mean": -0.0044626503836357806,
+        "ci_lo": -0.028563661012009786,
+        "ci_hi": 0.020715903150906295,
         "resamples": 1000,
         "excludes_zero": false
       },
       "adaptive_ece": {
-        "point": -0.008363808788430925,
-        "mean": -0.004590681277828566,
-        "ci_lo": -0.0398250142995855,
-        "ci_hi": 0.028383202659575918,
+        "point": -0.008612176792299593,
+        "mean": -0.005002015746226937,
+        "ci_lo": -0.03992208967216684,
+        "ci_hi": 0.027884573788440677,
         "resamples": 1000,
         "excludes_zero": false
       },
       "brier": {
-        "point": 0.00954306788122479,
-        "mean": 0.009317014265191766,
-        "ci_lo": 0.002496019735169822,
-        "ci_hi": 0.016246135311991688,
+        "point": 0.00936266231588384,
+        "mean": 0.009136608699850828,
+        "ci_lo": 0.0021711559926030897,
+        "ci_hi": 0.01606672871093546,
         "resamples": 1000,
         "excludes_zero": true
       }
@@ -676,26 +736,26 @@
     "calibration_only": {
       "n": 300,
       "ece": {
-        "point": 0.014282988411292788,
-        "mean": 0.007082604158552332,
-        "ci_lo": -0.023333953609706047,
-        "ci_hi": 0.04122032325727652,
+        "point": 0.01393265712943028,
+        "mean": 0.006650890114129842,
+        "ci_lo": -0.023765786019240797,
+        "ci_hi": 0.04094975925400633,
         "resamples": 1000,
         "excludes_zero": false
       },
       "adaptive_ece": {
-        "point": -0.007247258248279369,
-        "mean": -0.0019826846108572443,
-        "ci_lo": -0.03529812618052519,
-        "ci_hi": 0.02779099620795684,
+        "point": -0.007495626252148037,
+        "mean": -0.002394019079255616,
+        "ci_lo": -0.035774954910494004,
+        "ci_hi": 0.02733764404868425,
         "resamples": 1000,
         "excludes_zero": false
       },
       "brier": {
-        "point": 0.007584829892189587,
-        "mean": 0.007355034143124894,
-        "ci_lo": 0.0007557501289400242,
-        "ci_hi": 0.013877703500731288,
+        "point": 0.007404424326848638,
+        "mean": 0.007174628577783954,
+        "ci_lo": 0.0006581082408384438,
+        "ci_hi": 0.013854274797311422,
         "resamples": 1000,
         "excludes_zero": true
       }
@@ -703,26 +763,26 @@
     "reliability_only": {
       "n": 300,
       "ece": {
-        "point": 0.003443258196357303,
-        "mean": 0.002678059786079921,
-        "ci_lo": -0.006243427808994005,
-        "ci_hi": 0.01345438004152418,
+        "point": 0.003092926914494795,
+        "mean": 0.0022463457416574298,
+        "ci_lo": -0.007465655093031756,
+        "ci_hi": 0.013380048028065278,
         "resamples": 1000,
         "excludes_zero": false
       },
       "adaptive_ece": {
-        "point": 0.001697520640884416,
-        "mean": 0.003938752730574586,
-        "ci_lo": -0.015157250129421363,
-        "ci_hi": 0.02330990077043078,
+        "point": 0.0014491526370157479,
+        "mean": 0.003527418262176215,
+        "ci_lo": -0.015866622424516495,
+        "ci_hi": 0.022717242651118578,
         "resamples": 1000,
         "excludes_zero": false
       },
       "brier": {
-        "point": 0.0005989272472423091,
-        "mean": 0.0006396222452632075,
-        "ci_lo": -0.0015366959677639745,
-        "ci_hi": 0.0029776361539191535,
+        "point": 0.00041852168190135985,
+        "mean": 0.000459216679922268,
+        "ci_lo": -0.001762681744819186,
+        "ci_hi": 0.0028350591421683682,
         "resamples": 1000,
         "excludes_zero": false
       }
@@ -775,16 +835,16 @@
       {
         "lower": 0.6,
         "upper": 0.7,
-        "n": 14,
-        "mean_predicted": 0.6585254283414468,
-        "observed_rate": 0.7857142857142857
+        "n": 15,
+        "mean_predicted": 0.6606218517849644,
+        "observed_rate": 0.8
       },
       {
         "lower": 0.7,
         "upper": 0.8,
-        "n": 40,
-        "mean_predicted": 0.7575166141212006,
-        "observed_rate": 0.8
+        "n": 39,
+        "mean_predicted": 0.7565536769306426,
+        "observed_rate": 0.7948717948717948
       },
       {
         "lower": 0.8,
@@ -1056,6 +1116,11 @@
           "mean": 0.6
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "mean": 0.9
@@ -1068,6 +1133,11 @@
         {
           "source_type": "EMPLOYER_VERIFICATION",
           "attribute": "tenure_months",
+          "mean": 0.85
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
           "mean": 0.85
         },
         {
@@ -1119,6 +1189,11 @@
           "mean": 0.7142857142857143
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "mean": 0.9166666666666666
@@ -1132,6 +1207,11 @@
           "source_type": "EMPLOYER_VERIFICATION",
           "attribute": "tenure_months",
           "mean": 0.875
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
         },
         {
           "source_type": "BUREAU_API",
@@ -1182,6 +1262,11 @@
           "mean": 0.7391304347826086
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "mean": 0.9047619047619048
@@ -1195,6 +1280,11 @@
           "source_type": "EMPLOYER_VERIFICATION",
           "attribute": "tenure_months",
           "mean": 0.90625
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
         },
         {
           "source_type": "BUREAU_API",
@@ -1245,6 +1335,11 @@
           "mean": 0.7368421052631579
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "mean": 0.9411764705882353
@@ -1258,6 +1353,11 @@
           "source_type": "EMPLOYER_VERIFICATION",
           "attribute": "tenure_months",
           "mean": 0.9423076923076923
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
         },
         {
           "source_type": "BUREAU_API",
@@ -1308,6 +1408,11 @@
           "mean": 0.8125
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "mean": 0.9322033898305084
@@ -1321,6 +1426,11 @@
           "source_type": "EMPLOYER_VERIFICATION",
           "attribute": "tenure_months",
           "mean": 0.9634146341463414
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
         },
         {
           "source_type": "BUREAU_API",
@@ -1371,6 +1481,11 @@
           "mean": 0.8
         },
         {
+          "source_type": "SELF_DECLARED",
+          "attribute": "employment_type",
+          "mean": 0.6
+        },
+        {
           "source_type": "SALARY_SLIP",
           "attribute": "monthly_income",
           "mean": 0.9010989010989011
@@ -1384,6 +1499,11 @@
           "source_type": "EMPLOYER_VERIFICATION",
           "attribute": "tenure_months",
           "mean": 0.9761904761904762
+        },
+        {
+          "source_type": "EMPLOYER_VERIFICATION",
+          "attribute": "employment_type",
+          "mean": 0.85
         },
         {
           "source_type": "BUREAU_API",
@@ -1550,6 +1670,32 @@
       ]
     },
     {
+      "source_type": "SELF_DECLARED",
+      "attribute": "employment_type",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 6.0,
+          "beta": 4.0,
+          "mean": 0.6,
+          "ci_lo": 0.2992950562085404,
+          "ci_hi": 0.8630043377348335,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        }
+      ]
+    },
+    {
       "source_type": "SALARY_SLIP",
       "attribute": "monthly_income",
       "points": [
@@ -1623,6 +1769,32 @@
           "ci_lo": 0.927095644111703,
           "ci_hi": 0.9982541706151516,
           "audited_correct": 53,
+          "audited_wrong": 0
+        }
+      ]
+    },
+    {
+      "source_type": "EMPLOYER_VERIFICATION",
+      "attribute": "employment_type",
+      "points": [
+        {
+          "version": "v0",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805,
+          "audited_correct": 0,
+          "audited_wrong": 0
+        },
+        {
+          "version": "v1",
+          "alpha": 8.5,
+          "beta": 1.5000000000000002,
+          "mean": 0.85,
+          "ci_lo": 0.5855307225594675,
+          "ci_hi": 0.9877359123783805,
+          "audited_correct": 0,
           "audited_wrong": 0
         }
       ]
@@ -1790,22 +1962,22 @@
       },
       "L": {
         "n": 300,
-        "ece": 0.0480367589531153,
-        "adaptive_ece": 0.04747390778899763,
-        "brier": 0.11672946415323397,
-        "log_loss": 0.37864181119131574,
-        "auc": 0.6929807692307692,
-        "mean_predicted": 0.859995129750367,
+        "ece": 0.04860767779249848,
+        "adaptive_ece": 0.04736686918153865,
+        "brier": 0.11674774373007384,
+        "log_loss": 0.37875885554317773,
+        "auc": 0.6924038461538462,
+        "mean_predicted": 0.859888091142908,
         "share_repaid": 0.8666666666666667
       },
       "H": {
         "n": 300,
-        "ece": 0.03240773697541006,
-        "adaptive_ece": 0.048670526454481604,
-        "brier": 0.09403185793541935,
-        "log_loss": 0.32311730534567384,
-        "auc": 0.7782277050569734,
-        "mean_predicted": 0.8550821689047138,
+        "ece": 0.032758068257272566,
+        "adaptive_ece": 0.04891889445835027,
+        "brier": 0.0942122635007603,
+        "log_loss": 0.32358990843771795,
+        "auc": 0.7774743384499482,
+        "mean_predicted": 0.8547318376228511,
         "share_repaid": 0.8633333333333333
       }
     },
