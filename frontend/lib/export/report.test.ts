@@ -24,4 +24,16 @@ describe("buildDecisionReport", () => {
       true,
     );
   });
+
+  it("splits applicant claims from verified sources and explains the refer", () => {
+    const report = buildDecisionReport(detail);
+    expect(report.applicant_claims.every((row) => row.source_type === "SELF_DECLARED")).toBe(true);
+    expect(report.verified_evidence.every((row) => row.source_type !== "SELF_DECLARED")).toBe(true);
+    expect(report.applicant_claims.length + report.verified_evidence.length).toBe(report.evidence.length);
+    const status = report.decision_why.find((row) => row.field === "outcome_status");
+    expect(status?.value).toContain("Referred");
+    const why = report.decision_why.find((row) => row.field === "why_in_one_line");
+    expect(why?.value.toLowerCase()).toContain("tenure");
+  });
 });
+

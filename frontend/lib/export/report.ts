@@ -7,17 +7,37 @@ import type { DecisionDetail } from "@/lib/api";
 
 export type ReportKv = { field: string; value: string };
 
+export type EvidenceRow = {
+  claim_id: string;
+  attribute: string;
+  value: string;
+  unit: string;
+  source_id: string;
+  source_type: string;
+  observed_at: string;
+  raw_ref: string;
+};
+
 export type DecisionReport = {
   application_id: string;
   trace_id: string;
+  /** Plain-language why APPROVE / REFER / REJECT — built only from trace fields. */
+  decision_why: ReportKv[];
   summary: ReportKv[];
-  evidence: Record<string, string>[];
+  /** What the applicant declared (SELF_DECLARED). */
+  applicant_claims: EvidenceRow[];
+  /** Third-party / verified sources (slip, ITR, employer, bureau). */
+  verified_evidence: EvidenceRow[];
+  /** Full evidence list (both sides) for completeness. */
+  evidence: EvidenceRow[];
   conflicts: Record<string, string>[];
   resolution: Record<string, string>[];
   missing: Record<string, string>[];
   policy: Record<string, string>[];
   reasons: Record<string, string>[];
 };
+
+const APPLICANT_SOURCE_TYPES = new Set(["SELF_DECLARED"]);
 
 function str(value: unknown): string {
   if (value == null) return "";
@@ -33,6 +53,17 @@ function num(value: unknown): string {
   return str(value);
 }
 
+function labelPlain(label: string): string {
+  if (label === "APPROVE") return "Approved";
+  if (label === "REJECT") return "Rejected";
+  if (label === "REFER_TO_HUMAN") return "Referred to a human underwriter (pending review)";
+  return label || "Unknown";
+}
+
+function isApplicantClaim(sourceType: string): boolean {
+  return APPLICANT_SOURCE_TYPES.has(sourceType);
+}
+
 /** Build one full decision report from a detail payload. */
 export function buildDecisionReport(detail: DecisionDetail): DecisionReport {
   const { trace, outcome, attribution, verification } = detail;
@@ -44,11 +75,46 @@ export function buildDecisionReport(detail: DecisionDetail): DecisionReport {
   const intake = stages.intake;
   const explanation = stages.explanation;
 
+  const label = str(decision.label);
+  const failedPolicy = stages.policy.filter((rule) => rule.status === "fail");
+  const hardFails = failedPolicy.filter((rule) => rule.hard);
+  const softFails = failedPolicy.filter((rule) => !rule.hard);
+
+  const decision_why: ReportKv[] = [
+    { field: "outcome_status", value: labelPlain(label) },
+    { field: "engine_label", value: label },
+    {
+      field: "why_in_one_line",
+      value:
+        decision.reasons.map((r) => r.text).filter(Boolean).join(" ") ||
+        str(explanation.text) ||
+        "No reason text in the trace.",
+    },
+    {
+      field: "hard_policy_fails",
+      value: hardFails.length
+        ? hardFails.map((r) => `${r.rule_id} (value ${num(r.value)}, needs ${r.op} ${num(r.threshold)})`).join("; ")
+        : "none",
+    },
+    {
+      field: "soft_policy_fails",
+      value: softFails.length
+        ? softFails.map((r) => `${r.rule_id} (value ${num(r.value)}, needs ${r.op} ${num(r.threshold)})`).join("; ")
+        : "none",
+    },
+    { field: "conflict_count", value: str(stages.conflicts.length) },
+    { field: "missing_count", value: str(stages.missing.length) },
+    { field: "p_cal", value: num(calibration.p_cal) },
+    { field: "evidence_confidence", value: num(confidence.score) },
+    { field: "explanation", value: str(explanation.text) },
+  ];
+
   const summary: ReportKv[] = [
     { field: "application_id", value: trace.application_id },
     { field: "trace_id", value: trace.trace_id },
     { field: "params_version", value: trace.params_version },
-    { field: "label", value: str(decision.label) },
+    { field: "label", value: label },
+    { field: "outcome_status", value: labelPlain(label) },
     { field: "p_raw", value: num(risk.p_raw) },
     { field: "p_cal", value: num(calibration.p_cal) },
     { field: "p_cal_ci_lo", value: num(calibration.ci_lo) },
@@ -70,7 +136,7 @@ export function buildDecisionReport(detail: DecisionDetail): DecisionReport {
     { field: "attribution", value: attribution == null ? "" : str(attribution) },
   ];
 
-  const evidence = stages.evidence.map((claim) => ({
+  const evidence: EvidenceRow[] = stages.evidence.map((claim) => ({
     claim_id: claim.id,
     attribute: str(claim.attribute),
     value: claim.value != null ? num(claim.value) : str(claim.text_value),
@@ -80,6 +146,9 @@ export function buildDecisionReport(detail: DecisionDetail): DecisionReport {
     observed_at: claim.observed_at,
     raw_ref: claim.raw_ref,
   }));
+
+  const applicant_claims = evidence.filter((row) => isApplicantClaim(row.source_type));
+  const verified_evidence = evidence.filter((row) => !isApplicantClaim(row.source_type));
 
   const conflicts = stages.conflicts.map((c) => ({
     attribute: str(c.attribute),
@@ -131,7 +200,10 @@ export function buildDecisionReport(detail: DecisionDetail): DecisionReport {
   return {
     application_id: trace.application_id,
     trace_id: trace.trace_id,
+    decision_why,
     summary,
+    applicant_claims,
+    verified_evidence,
     evidence,
     conflicts,
     resolution,

@@ -13,23 +13,28 @@ function appendReportSheets(workbook: XLSX.WorkBook, report: DecisionReport, pre
   const label = prefix ? `${prefix} ` : "";
   XLSX.utils.book_append_sheet(
     workbook,
-    XLSX.utils.json_to_sheet(report.summary),
-    truncateSheetName(`${label}Summary`),
+    XLSX.utils.json_to_sheet(report.decision_why),
+    truncateSheetName(`${label}Why decision`),
   );
   XLSX.utils.book_append_sheet(
     workbook,
-    sheetFromObjects(report.evidence),
-    truncateSheetName(`${label}Evidence`),
+    sheetFromObjects(report.applicant_claims),
+    truncateSheetName(`${label}Applicant claims`),
   );
   XLSX.utils.book_append_sheet(
     workbook,
-    sheetFromObjects(report.conflicts),
-    truncateSheetName(`${label}Conflicts`),
+    sheetFromObjects(report.verified_evidence),
+    truncateSheetName(`${label}Verified evidence`),
   );
   XLSX.utils.book_append_sheet(
     workbook,
     sheetFromObjects(report.resolution),
     truncateSheetName(`${label}Resolution`),
+  );
+  XLSX.utils.book_append_sheet(
+    workbook,
+    sheetFromObjects(report.conflicts),
+    truncateSheetName(`${label}Conflicts`),
   );
   XLSX.utils.book_append_sheet(
     workbook,
@@ -40,6 +45,11 @@ function appendReportSheets(workbook: XLSX.WorkBook, report: DecisionReport, pre
     workbook,
     sheetFromObjects(report.reasons),
     truncateSheetName(`${label}Reasons`),
+  );
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.json_to_sheet(report.summary),
+    truncateSheetName(`${label}Tech summary`),
   );
   if (report.missing.length) {
     XLSX.utils.book_append_sheet(
@@ -59,10 +69,13 @@ function truncateSheetName(name: string): string {
 function indexRows(reports: DecisionReport[]): Record<string, string>[] {
   return reports.map((report) => {
     const byField = Object.fromEntries(report.summary.map((row) => [row.field, row.value]));
+    const why = Object.fromEntries(report.decision_why.map((row) => [row.field, row.value]));
     return {
       application_id: report.application_id,
       trace_id: report.trace_id,
+      outcome_status: why.outcome_status ?? byField.outcome_status ?? "",
       label: byField.label ?? "",
+      why_in_one_line: why.why_in_one_line ?? "",
       p_cal: byField.p_cal ?? "",
       evidence_confidence: byField.evidence_confidence ?? "",
       params_version: byField.params_version ?? "",

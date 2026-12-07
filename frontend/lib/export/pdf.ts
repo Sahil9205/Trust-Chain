@@ -1,10 +1,14 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
-import type { DecisionReport } from "@/lib/export/report";
+import type { DecisionReport, EvidenceRow } from "@/lib/export/report";
 import { reportFileStamp } from "@/lib/export/report";
 
 type DocWithAutoTable = jsPDF & { lastAutoTable?: { finalY: number } };
+
+function evidenceBody(rows: EvidenceRow[]): string[][] {
+  return rows.map((row) => [row.attribute, row.value, row.unit, row.source_id, row.source_type]);
+}
 
 function addSection(
   doc: DocWithAutoTable,
@@ -78,21 +82,35 @@ function writeReport(doc: DocWithAutoTable, report: DecisionReport, first: boole
   let y = 40;
   y = addSection(
     doc,
-    "Summary",
+    "Why this decision (approve / refer / reject)",
     ["Field", "Value"],
-    report.summary.map((row) => [row.field, row.value]),
+    report.decision_why.map((row) => [row.field, row.value]),
     y,
   );
   y = addSection(
     doc,
-    "Evidence",
+    "Applicant claims (what they declared)",
     ["Attribute", "Value", "Unit", "Source", "Type"],
-    report.evidence.map((row) => [
+    evidenceBody(report.applicant_claims),
+    y,
+  );
+  y = addSection(
+    doc,
+    "Verified / third-party evidence (actual sources)",
+    ["Attribute", "Value", "Unit", "Source", "Type"],
+    evidenceBody(report.verified_evidence),
+    y,
+  );
+  y = addSection(
+    doc,
+    "What the engine settled on (resolution)",
+    ["Attribute", "Value", "Source", "Reliability", "Method"],
+    report.resolution.map((row) => [
       row.attribute,
       row.value,
-      row.unit,
-      row.source_id,
       row.source_type,
+      row.effective_reliability,
+      row.method,
     ]),
     y,
   );
@@ -111,29 +129,23 @@ function writeReport(doc: DocWithAutoTable, report: DecisionReport, first: boole
   );
   y = addSection(
     doc,
-    "Resolution",
-    ["Attribute", "Value", "Source", "Reliability", "Method"],
-    report.resolution.map((row) => [
-      row.attribute,
-      row.value,
-      row.source_type,
-      row.effective_reliability,
-      row.method,
-    ]),
-    y,
-  );
-  y = addSection(
-    doc,
-    "Policy",
+    "Policy checks",
     ["Rule", "Status", "Hard", "Value", "Threshold"],
     report.policy.map((row) => [row.rule_id, row.status, row.hard, row.value, `${row.op} ${row.threshold}`]),
     y,
   );
-  addSection(
+  y = addSection(
     doc,
     "Reasons",
     ["Code", "Text"],
     report.reasons.map((row) => [row.code, row.text]),
+    y,
+  );
+  addSection(
+    doc,
+    "Technical summary",
+    ["Field", "Value"],
+    report.summary.map((row) => [row.field, row.value]),
     y,
   );
 }
