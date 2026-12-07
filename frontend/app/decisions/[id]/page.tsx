@@ -13,11 +13,15 @@ import { ReplayPanel } from "@/components/decision/ReplayPanel";
 import { TraceTimeline } from "@/components/decision/TraceTimeline";
 import { EvidenceGraph } from "@/components/graph/EvidenceGraph";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { useCounterfactuals, useDecision } from "@/hooks/useApi";
+import { exportReportsToExcel } from "@/lib/export/excel";
+import { exportReportsToPdf } from "@/lib/export/pdf";
+import { buildDecisionReport } from "@/lib/export/report";
 
 const TABS = [
   { id: "summary", label: "Summary" },
@@ -31,6 +35,7 @@ export default function DecisionDetailPage() {
   const params = useParams<{ id: string }>();
   const traceId = params.id;
   const [tab, setTab] = useState("summary");
+  const [exporting, setExporting] = useState<"excel" | "pdf" | null>(null);
   const detail = useDecision(traceId);
   const counterfactuals = useCounterfactuals(tab === "counterfactuals" ? traceId : null);
 
@@ -72,10 +77,42 @@ export default function DecisionDetailPage() {
       <header className="flex flex-wrap items-center gap-3">
         <div>
           <p className="font-mono text-xs text-muted">{trace.trace_id}</p>
-          <h1 className="text-xl font-semibold">{trace.application_id}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{trace.application_id}</h1>
         </div>
         <DecisionBadge label={String(decision?.label ?? "")} />
         <span className="text-sm text-muted">params {trace.params_version}</span>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Button
+            variant="primary"
+            busy={exporting === "excel"}
+            onClick={() => {
+              if (!detail.data) return;
+              setExporting("excel");
+              try {
+                exportReportsToExcel([buildDecisionReport(detail.data)]);
+              } finally {
+                setExporting(null);
+              }
+            }}
+          >
+            Export Excel
+          </Button>
+          <Button
+            variant="primary"
+            busy={exporting === "pdf"}
+            onClick={() => {
+              if (!detail.data) return;
+              setExporting("pdf");
+              try {
+                exportReportsToPdf([buildDecisionReport(detail.data)]);
+              } finally {
+                setExporting(null);
+              }
+            }}
+          >
+            Export PDF
+          </Button>
+        </div>
       </header>
 
       <Tabs items={TABS} active={tab} onChange={setTab} />

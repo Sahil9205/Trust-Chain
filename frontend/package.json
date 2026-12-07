@@ -14,11 +14,14 @@
   },
   "dependencies": {
     "@xyflow/react": "^13.0.3",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "recharts": "^3.11.3",
-    "swr": "^2.5.1"
+    "swr": "^2.5.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
