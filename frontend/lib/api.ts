@@ -10,12 +10,6 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:800
   "",
 );
 
-export function fixturesEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_USE_FIXTURES === "1";
-}
-
-export const USE_FIXTURES = process.env.NEXT_PUBLIC_USE_FIXTURES === "1";
-
 export class ApiError extends Error {
   /** HTTP status, or null when the API could not be reached at all. */
   readonly status: number | null;
@@ -28,6 +22,39 @@ export class ApiError extends Error {
     this.code = code;
   }
 }
+
+function isLoopbackHost(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+}
+
+function isLoopbackApiUrl(url: string): boolean {
+  try {
+    return isLoopbackHost(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Browser-facing API base. A deployed UI must not call the visitor's localhost —
+ * that fails and triggers “allow access to other apps on this device” prompts.
+ */
+export function browserApiUrl(): string {
+  if (typeof window !== "undefined" && isLoopbackApiUrl(API_URL) && !isLoopbackHost(window.location.hostname)) {
+    throw new ApiError(
+      "This deployed UI still points at http://localhost:8000. In Vercel → Project → Settings → Environment Variables set NEXT_PUBLIC_API_URL to your Railway HTTPS URL (no trailing slash), then Redeploy.",
+      null,
+      "api_url_misconfigured",
+    );
+  }
+  return API_URL;
+}
+
+export function fixturesEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_USE_FIXTURES === "1";
+}
+
+export const USE_FIXTURES = process.env.NEXT_PUBLIC_USE_FIXTURES === "1";
 
 type Json = Record<string, unknown> | unknown[] | string | number | boolean | null;
 
@@ -86,9 +113,17 @@ export async function apiRequest<T>(
     return loadFixture<T>(name);
   }
 
+  let base: string;
+  try {
+    base = browserApiUrl();
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw error;
+  }
+
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${base}${path}`, {
       method,
       signal,
       cache: "no-store",
@@ -97,7 +132,7 @@ export async function apiRequest<T>(
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new ApiError(`Cannot reach the API at ${API_URL}. Is the backend running?`, null);
+    throw new ApiError(`Cannot reach the API at ${base}. Is the backend running?`, null);
   }
 
   if (!response.ok) {

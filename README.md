@@ -162,10 +162,15 @@ Checklist (Sahil):
    monorepo root (it cannot pick a language).
 3. Set backend env: `APP_ENV=prod`, `LLM_PROVIDER=mock`, `CORS_ORIGINS` = the Vercel URL.
    Attach a volume at `/app/data` so the audit DB survives restarts.
-4. Frontend: Vercel project on `frontend/` → set `NEXT_PUBLIC_API_URL` to the Railway URL
-   (no trailing slash).
-5. Open the Vercel URL; Overview KPIs and Audit head should load. Tamper demo must be
-   hidden (`APP_ENV=prod`).
+4. Frontend: Vercel → import the same repo → **Root Directory = `frontend`**.
+   Environment variable (Production + Preview):
+   `NEXT_PUBLIC_API_URL=https://YOUR-RAILWAY-SERVICE.up.railway.app`
+   (HTTPS, no trailing slash). Then **Redeploy** — this value is baked in at build time.
+   If you leave it unset, the site tries `localhost:8000`, shows an API error, and the
+   browser may ask to access other apps on the device.
+5. Railway `CORS_ORIGINS` must include the exact Vercel origin
+   (e.g. `https://trustchain-xxx.vercel.app`). Open the Vercel URL; Overview KPIs and
+   Audit head should load. Tamper demo is hidden when `APP_ENV=prod`.
 
 ```bash
 # Local image smoke-test (from repo root)
