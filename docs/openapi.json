@@ -1,0 +1,2933 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TrustChain AI",
+    "description": "Self-auditing decision engine for personal-loan underwriting. Synthetic data.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Create Application",
+        "operationId": "create_application_api_applications_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApplicationBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulate/cohort": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Simulate Cohort",
+        "operationId": "simulate_cohort_api_simulate_cohort_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateCohortRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CohortSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "List All",
+        "operationId": "list_all_api_decisions_get",
+        "parameters": [
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DecisionLabel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            }
+          },
+          {
+            "name": "conflict",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Conflict"
+            }
+          },
+          {
+            "name": "low_confidence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Low Confidence"
+            }
+          },
+          {
+            "name": "cohort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cohort"
+            }
+          },
+          {
+            "name": "params_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Params Version"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionListPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions/run-cohort": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Run Cohort",
+        "operationId": "run_cohort_api_decisions_run_cohort_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCohortRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CohortRunResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions/{application_id}/run": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Run One",
+        "operationId": "run_one_api_decisions__application_id__run_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          },
+          {
+            "name": "params_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Params Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionTrace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions/{trace_id}": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Get One",
+        "operationId": "get_one_api_decisions__trace_id__get",
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions/{trace_id}/replay": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Replay One",
+        "operationId": "replay_one_api_decisions__trace_id__replay_post",
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions/{trace_id}/counterfactuals": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Get Counterfactuals",
+        "operationId": "get_counterfactuals_api_decisions__trace_id__counterfactuals_get",
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CounterfactualsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/outcomes/ingest": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Ingest",
+        "operationId": "ingest_api_outcomes_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/learn": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Learn Endpoint",
+        "operationId": "learn_endpoint_api_learn_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/LearnRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/params": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "List Params",
+        "operationId": "list_params_api_params_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Params Api Params Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources/reliability": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Sources Reliability",
+        "operationId": "sources_reliability_api_sources_reliability_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Sources Reliability Api Sources Reliability Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/calibration": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Calibration",
+        "operationId": "calibration_api_metrics_calibration_get",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "v0",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Calibration Api Metrics Calibration Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/summary": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Summary",
+        "operationId": "summary_api_metrics_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Summary Api Metrics Summary Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/learning-curve": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Learning Curve",
+        "operationId": "learning_curve_api_metrics_learning_curve_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Learning Curve Api Metrics Learning Curve Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/attribution": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Attribution",
+        "operationId": "attribution_api_metrics_attribution_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Attribution Api Metrics Attribution Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/verify": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Verify",
+        "operationId": "verify_api_audit_verify_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/head": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Head",
+        "operationId": "head_api_audit_head_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/events": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Events",
+        "operationId": "events_api_audit_events_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EventType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/tamper-demo": {
+      "post": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Tamper Demo",
+        "operationId": "tamper_demo_api_audit_tamper_demo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TamperRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TamperResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Application": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$",
+            "title": "Application Id"
+          },
+          "requested_amount": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Requested Amount",
+            "description": "INR"
+          },
+          "tenor_months": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 12.0,
+            "title": "Tenor Months"
+          },
+          "annual_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Annual Rate",
+            "description": "Fraction per year: 0.14 means 14%.",
+            "default": 0.14
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "application_id",
+          "requested_amount",
+          "tenor_months",
+          "as_of"
+        ],
+        "title": "Application",
+        "description": "What the applicant asks for. Carries no ground truth and no outcome."
+      },
+      "ApplicationCreated": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "claims_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Claims Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "claims_count"
+        ],
+        "title": "ApplicationCreated"
+      },
+      "Attribute": {
+        "type": "string",
+        "enum": [
+          "monthly_income",
+          "tenure_months",
+          "bureau_score",
+          "existing_emi",
+          "employment_type"
+        ],
+        "title": "Attribute"
+      },
+      "AttributeDelta": {
+        "properties": {
+          "attribute": {
+            "$ref": "#/components/schemas/Attribute"
+          },
+          "resolved_value": {
+            "type": "number",
+            "title": "Resolved Value"
+          },
+          "true_value": {
+            "type": "number",
+            "title": "True Value"
+          },
+          "p_substituted": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P Substituted"
+          },
+          "delta_p": {
+            "type": "number",
+            "title": "Delta P"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attribute",
+          "resolved_value",
+          "true_value",
+          "p_substituted",
+          "delta_p"
+        ],
+        "title": "AttributeDelta",
+        "description": "What the probability would have been had one attribute been known exactly."
+      },
+      "Attribution": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "params_version": {
+            "type": "string",
+            "title": "Params Version"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "p_used": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P Used"
+          },
+          "p_oracle": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P Oracle"
+          },
+          "attribution_class": {
+            "$ref": "#/components/schemas/AttributionClass"
+          },
+          "culprit_attribute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Attribute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "culprit_claim_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Culprit Claim Id"
+          },
+          "culprit_source_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claim_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Claim Ids",
+            "default": []
+          },
+          "deltas": {
+            "items": {
+              "$ref": "#/components/schemas/AttributeDelta"
+            },
+            "type": "array",
+            "title": "Deltas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "application_id",
+          "params_version",
+          "outcome",
+          "p_used",
+          "p_oracle",
+          "attribution_class",
+          "deltas"
+        ],
+        "title": "Attribution",
+        "description": "Why a decision that turned out wrong was wrong, as far as the evidence can tell."
+      },
+      "AttributionClass": {
+        "type": "string",
+        "enum": [
+          "IRREDUCIBLE_RISK",
+          "MISSING_VERIFICATION",
+          "CONFLICT_MISRESOLVED",
+          "STALE_OR_NOISY_SOURCE",
+          "UNRELIABLE_SOURCE_USED"
+        ],
+        "title": "AttributionClass"
+      },
+      "CalibrationResult": {
+        "properties": {
+          "p_cal": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Cal"
+          },
+          "ci_lo": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Lo"
+          },
+          "ci_hi": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Hi"
+          },
+          "bin_n": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Bin N"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "p_cal",
+          "ci_lo",
+          "ci_hi",
+          "bin_n"
+        ],
+        "title": "CalibrationResult"
+      },
+      "Claim": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "application_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Application Id"
+          },
+          "attribute": {
+            "$ref": "#/components/schemas/Attribute"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "text_value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Id"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "raw_ref": {
+            "type": "string",
+            "title": "Raw Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "application_id",
+          "attribute",
+          "unit",
+          "source_id",
+          "source_type",
+          "observed_at",
+          "raw_ref"
+        ],
+        "title": "Claim"
+      },
+      "ClaimProvenance": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "attribute": {
+            "$ref": "#/components/schemas/Attribute"
+          },
+          "base_reliability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Base Reliability"
+          },
+          "age_days": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Age Days"
+          },
+          "recency_factor": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Recency Factor"
+          },
+          "effective_reliability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Effective Reliability"
+          },
+          "reliability_ci": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Reliability Ci"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim_id",
+          "source_type",
+          "attribute",
+          "base_reliability",
+          "age_days",
+          "recency_factor",
+          "effective_reliability",
+          "reliability_ci"
+        ],
+        "title": "ClaimProvenance",
+        "description": "How much one claim is trusted under the parameter version in force."
+      },
+      "CohortRunResult": {
+        "properties": {
+          "decided": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Decided"
+          },
+          "by_label": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decided",
+          "by_label"
+        ],
+        "title": "CohortRunResult"
+      },
+      "CohortSummary": {
+        "properties": {
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "default_rate": {
+            "type": "number",
+            "title": "Default Rate"
+          },
+          "availability": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SourceType"
+            },
+            "type": "object",
+            "title": "Availability"
+          },
+          "noise_events": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Noise Events"
+          },
+          "rule_failures": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Rule Failures"
+          },
+          "any_hard_rule_failure": {
+            "type": "number",
+            "title": "Any Hard Rule Failure"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "size",
+          "default_rate",
+          "availability",
+          "noise_events",
+          "rule_failures",
+          "any_hard_rule_failure"
+        ],
+        "title": "CohortSummary",
+        "description": "Descriptive statistics of a cohort, computed from its records. All values are shares\nin [0, 1]. Used by the `seed` command to show the cohort matches its specification."
+      },
+      "Comparison": {
+        "type": "string",
+        "enum": [
+          "<=",
+          ">="
+        ],
+        "title": "Comparison"
+      },
+      "ConfidenceComponents": {
+        "properties": {
+          "coverage": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "type": "object",
+            "title": "Coverage"
+          },
+          "coverage_weighted_reliability": {
+            "type": "number",
+            "title": "Coverage Weighted Reliability"
+          },
+          "conflict_penalty": {
+            "type": "number",
+            "title": "Conflict Penalty"
+          },
+          "ambiguity_penalty": {
+            "type": "number",
+            "title": "Ambiguity Penalty"
+          },
+          "missing_penalty": {
+            "type": "number",
+            "title": "Missing Penalty"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coverage",
+          "coverage_weighted_reliability",
+          "conflict_penalty",
+          "ambiguity_penalty",
+          "missing_penalty"
+        ],
+        "title": "ConfidenceComponents",
+        "description": "score = clip(coverage_weighted_reliability - the three penalties, 0, 1)"
+      },
+      "ConflictRecord": {
+        "properties": {
+          "attribute": {
+            "$ref": "#/components/schemas/Attribute"
+          },
+          "claim_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Claim Ids"
+          },
+          "detector": {
+            "$ref": "#/components/schemas/Detector"
+          },
+          "difference": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Difference"
+          },
+          "difference_kind": {
+            "$ref": "#/components/schemas/ToleranceKind"
+          },
+          "tolerance": {
+            "type": "number",
+            "title": "Tolerance"
+          },
+          "resolved_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved To"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin"
+          },
+          "ambiguous": {
+            "type": "boolean",
+            "title": "Ambiguous",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attribute",
+          "claim_ids",
+          "detector",
+          "difference",
+          "difference_kind",
+          "tolerance"
+        ],
+        "title": "ConflictRecord",
+        "description": "An attribute on which at least two claims contradict each other."
+      },
+      "CounterfactualsResponse": {
+        "properties": {
+          "original": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Original"
+          },
+          "scenarios": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "flipped": {
+            "type": "boolean",
+            "title": "Flipped"
+          },
+          "best_delta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Delta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original",
+          "scenarios",
+          "flipped"
+        ],
+        "title": "CounterfactualsResponse"
+      },
+      "CreateApplicationBody": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Application"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claims": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Claim"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claims"
+          },
+          "generate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generate"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CreateApplicationBody",
+        "description": "Either a manual application with claims, or `generate` + `seed`."
+      },
+      "Decision": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/DecisionLabel"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Reasons"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/Thresholds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "reasons",
+          "thresholds"
+        ],
+        "title": "Decision"
+      },
+      "DecisionDetail": {
+        "properties": {
+          "trace": {
+            "$ref": "#/components/schemas/DecisionTrace"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Attribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "trace",
+          "outcome",
+          "verification",
+          "attribution"
+        ],
+        "title": "DecisionDetail"
+      },
+      "DecisionLabel": {
+        "type": "string",
+        "enum": [
+          "APPROVE",
+          "REFER_TO_HUMAN",
+          "REJECT"
+        ],
+        "title": "DecisionLabel"
+      },
+      "DecisionListItem": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "label": {
+            "$ref": "#/components/schemas/DecisionLabel"
+          },
+          "p_cal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Cal"
+          },
+          "evidence_confidence": {
+            "type": "number",
+            "title": "Evidence Confidence"
+          },
+          "has_conflict": {
+            "type": "boolean",
+            "title": "Has Conflict"
+          },
+          "has_missing": {
+            "type": "boolean",
+            "title": "Has Missing"
+          },
+          "ambiguous": {
+            "type": "boolean",
+            "title": "Ambiguous"
+          },
+          "params_version": {
+            "type": "string",
+            "title": "Params Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trace_id",
+          "application_id",
+          "label",
+          "p_cal",
+          "evidence_confidence",
+          "has_conflict",
+          "has_missing",
+          "ambiguous",
+          "params_version"
+        ],
+        "title": "DecisionListItem",
+        "description": "One row of `GET /api/decisions` (API shape from the phase contract)."
+      },
+      "DecisionListPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionListItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "DecisionListPage"
+      },
+      "DecisionTrace": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "pattern": "^trc_[0-9a-f]{16}$",
+            "title": "Trace Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "params_version": {
+            "type": "string",
+            "title": "Params Version"
+          },
+          "stages": {
+            "$ref": "#/components/schemas/TraceStages"
+          },
+          "decision_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Decision Hash"
+          },
+          "integrity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Integrity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "application_id",
+          "params_version",
+          "stages",
+          "decision_hash"
+        ],
+        "title": "DecisionTrace"
+      },
+      "Detector": {
+        "type": "string",
+        "enum": [
+          "numeric",
+          "nli"
+        ],
+        "title": "Detector"
+      },
+      "EdgeType": {
+        "type": "string",
+        "enum": [
+          "SUPPORTS",
+          "CONTRADICTS",
+          "DERIVED_FROM",
+          "SATISFIES",
+          "VIOLATES"
+        ],
+        "title": "EdgeType"
+      },
+      "EventSummary": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "hash_prefix": {
+            "type": "string",
+            "title": "Hash Prefix"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "type",
+          "hash_prefix",
+          "created_at"
+        ],
+        "title": "EventSummary"
+      },
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "APPLICATION_RECEIVED",
+          "DECISION_MADE",
+          "OUTCOME_RECORDED",
+          "VERIFICATION_RECORDED",
+          "ATTRIBUTION_COMPUTED",
+          "PARAMS_UPDATED"
+        ],
+        "title": "EventType"
+      },
+      "EventsPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EventSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "EventsPage"
+      },
+      "EvidenceConfidence": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "components": {
+            "$ref": "#/components/schemas/ConfidenceComponents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "components"
+        ],
+        "title": "EvidenceConfidence",
+        "description": "How complete and trustworthy the evidence is. Not a probability of repayment."
+      },
+      "EvidenceEdge": {
+        "properties": {
+          "src_id": {
+            "type": "string",
+            "title": "Src Id"
+          },
+          "dst_id": {
+            "type": "string",
+            "title": "Dst Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EdgeType"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "src_id",
+          "dst_id",
+          "type"
+        ],
+        "title": "EvidenceEdge"
+      },
+      "EvidenceGraph": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "EvidenceGraph"
+      },
+      "Explanation": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "validated": {
+            "type": "boolean",
+            "title": "Validated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "validated"
+        ],
+        "title": "Explanation"
+      },
+      "GraphNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NodeKind"
+          },
+          "attribute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Attribute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "title": "GraphNode"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HeadResponse": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "hash"
+        ],
+        "title": "HeadResponse"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "env": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "title": "Env"
+          },
+          "llm_provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "anthropic"
+            ],
+            "title": "Llm Provider"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "env",
+          "llm_provider"
+        ],
+        "title": "HealthResponse"
+      },
+      "IngestRequest": {
+        "properties": {
+          "cohort": {
+            "type": "string",
+            "const": "L",
+            "title": "Cohort",
+            "default": "L"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IngestRequest"
+      },
+      "IngestResponse": {
+        "properties": {
+          "outcomes": {
+            "type": "integer",
+            "title": "Outcomes"
+          },
+          "random_audits": {
+            "type": "integer",
+            "title": "Random Audits"
+          },
+          "miss_investigations": {
+            "type": "integer",
+            "title": "Miss Investigations"
+          },
+          "attributions": {
+            "type": "integer",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcomes",
+          "random_audits",
+          "miss_investigations",
+          "attributions"
+        ],
+        "title": "IngestResponse"
+      },
+      "IntakeResult": {
+        "properties": {
+          "requested_amount": {
+            "type": "number",
+            "title": "Requested Amount"
+          },
+          "tenor_months": {
+            "type": "integer",
+            "title": "Tenor Months"
+          },
+          "annual_rate": {
+            "type": "number",
+            "title": "Annual Rate"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "new_emi": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "New Emi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requested_amount",
+          "tenor_months",
+          "annual_rate",
+          "as_of",
+          "new_emi"
+        ],
+        "title": "IntakeResult",
+        "description": "The application terms the decision was made on, and the instalment they imply."
+      },
+      "Integrity": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Seq"
+          },
+          "prev_hash": {
+            "type": "string",
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "Integrity",
+        "description": "Position of the decision in the audit chain. Attached when a stored trace is read;\nit cannot be part of the stored payload, because the hash covers that payload."
+      },
+      "LLMCallRef": {
+        "properties": {
+          "cache_id": {
+            "type": "string",
+            "title": "Cache Id"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "response_hash": {
+            "type": "string",
+            "title": "Response Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cache_id",
+          "purpose",
+          "response_hash"
+        ],
+        "title": "LLMCallRef",
+        "description": "A cached language-model call the decision used. The response hash lets a replay\ndetect a cache entry that was changed afterwards."
+      },
+      "LearnRequest": {
+        "properties": {
+          "k": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "K"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LearnRequest"
+      },
+      "LearnResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "parent_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Version"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "parent_version",
+          "diff"
+        ],
+        "title": "LearnResponse"
+      },
+      "MissingItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "attribute": {
+            "$ref": "#/components/schemas/Attribute"
+          },
+          "expected_sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceType"
+            },
+            "type": "array",
+            "title": "Expected Sources"
+          },
+          "why_it_matters": {
+            "type": "string",
+            "title": "Why It Matters"
+          },
+          "confidence_penalty": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence Penalty"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "attribute",
+          "expected_sources",
+          "why_it_matters",
+          "confidence_penalty"
+        ],
+        "title": "MissingItem",
+        "description": "A verification the policy pack expects and no source supplied."
+      },
+      "NodeKind": {
+        "type": "string",
+        "enum": [
+          "claim",
+          "resolved",
+          "rule",
+          "missing"
+        ],
+        "title": "NodeKind"
+      },
+      "Outcome": {
+        "type": "string",
+        "enum": [
+          "REPAID",
+          "DEFAULTED"
+        ],
+        "title": "Outcome"
+      },
+      "Reason": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReasonCode"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "text",
+          "refs"
+        ],
+        "title": "Reason"
+      },
+      "ReasonCode": {
+        "type": "string",
+        "enum": [
+          "POLICY_HARD_FAIL",
+          "LOW_REPAYMENT_PROBABILITY",
+          "POLICY_SOFT_FAIL",
+          "POLICY_NOT_EVALUABLE",
+          "RISK_NOT_COMPUTABLE",
+          "AMBIGUOUS_EVIDENCE",
+          "LOW_EVIDENCE_CONFIDENCE",
+          "PROBABILITY_BELOW_APPROVAL",
+          "ALL_CONDITIONS_MET"
+        ],
+        "title": "ReasonCode"
+      },
+      "ReplayDifference": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "stored": {
+            "title": "Stored"
+          },
+          "replayed": {
+            "title": "Replayed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage",
+          "path",
+          "stored",
+          "replayed"
+        ],
+        "title": "ReplayDifference",
+        "description": "One value that differs between a stored decision and its replay."
+      },
+      "ReplayResult": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "params_version": {
+            "type": "string",
+            "title": "Params Version"
+          },
+          "match": {
+            "type": "boolean",
+            "title": "Match"
+          },
+          "stored_hash": {
+            "type": "string",
+            "title": "Stored Hash"
+          },
+          "replayed_hash": {
+            "type": "string",
+            "title": "Replayed Hash"
+          },
+          "diff": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayDifference"
+            },
+            "type": "array",
+            "title": "Diff",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "params_version",
+          "match",
+          "stored_hash",
+          "replayed_hash"
+        ],
+        "title": "ReplayResult",
+        "description": "The outcome of recomputing a stored decision from its recorded inputs."
+      },
+      "ResolutionMethod": {
+        "type": "string",
+        "enum": [
+          "single_source",
+          "agreeing_sources",
+          "highest_reliability"
+        ],
+        "title": "ResolutionMethod"
+      },
+      "ResolvedAttribute": {
+        "properties": {
+          "attribute": {
+            "$ref": "#/components/schemas/Attribute"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "resolved_from_claim_id": {
+            "type": "string",
+            "title": "Resolved From Claim Id"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "effective_reliability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Effective Reliability"
+          },
+          "method": {
+            "$ref": "#/components/schemas/ResolutionMethod"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attribute",
+          "value",
+          "resolved_from_claim_id",
+          "source_type",
+          "effective_reliability",
+          "method"
+        ],
+        "title": "ResolvedAttribute",
+        "description": "The one value the engine settled on for an attribute, and where it came from."
+      },
+      "RiskResult": {
+        "properties": {
+          "features": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Features"
+          },
+          "p_raw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Raw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features",
+          "p_raw"
+        ],
+        "title": "RiskResult"
+      },
+      "RuleResult": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "op": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "hard": {
+            "type": "boolean",
+            "title": "Hard"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RuleStatus"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule_id",
+          "description",
+          "feature",
+          "op",
+          "threshold",
+          "hard",
+          "status"
+        ],
+        "title": "RuleResult"
+      },
+      "RuleStatus": {
+        "type": "string",
+        "enum": [
+          "pass",
+          "fail",
+          "na"
+        ],
+        "title": "RuleStatus"
+      },
+      "RunCohortRequest": {
+        "properties": {
+          "cohort": {
+            "type": "string",
+            "enum": [
+              "S",
+              "L",
+              "H"
+            ],
+            "title": "Cohort"
+          },
+          "params_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cohort"
+        ],
+        "title": "RunCohortRequest"
+      },
+      "SimulateCohortRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "S",
+              "L",
+              "H"
+            ],
+            "title": "Name"
+          },
+          "n": {
+            "type": "integer",
+            "maximum": 800.0,
+            "minimum": 1.0,
+            "title": "N"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Seed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "n",
+          "seed"
+        ],
+        "title": "SimulateCohortRequest"
+      },
+      "SourceType": {
+        "type": "string",
+        "enum": [
+          "SELF_DECLARED",
+          "SALARY_SLIP",
+          "ITR",
+          "EMPLOYER_VERIFICATION",
+          "BUREAU_API"
+        ],
+        "title": "SourceType"
+      },
+      "TamperRequest": {
+        "properties": {
+          "seq": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TamperRequest"
+      },
+      "TamperResponse": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "message"
+        ],
+        "title": "TamperResponse"
+      },
+      "Thresholds": {
+        "properties": {
+          "theta_reject": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Theta Reject"
+          },
+          "theta_approve": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Theta Approve"
+          },
+          "c_min": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "C Min"
+          },
+          "ambiguity_margin": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ambiguity Margin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "theta_reject",
+          "theta_approve",
+          "c_min",
+          "ambiguity_margin"
+        ],
+        "title": "Thresholds",
+        "description": "Decision thresholds. May be tuned on cohort L, never on cohort H."
+      },
+      "ToleranceKind": {
+        "type": "string",
+        "enum": [
+          "relative",
+          "absolute"
+        ],
+        "title": "ToleranceKind"
+      },
+      "TraceStages": {
+        "properties": {
+          "intake": {
+            "$ref": "#/components/schemas/IntakeResult"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "provenance": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimProvenance"
+            },
+            "type": "array",
+            "title": "Provenance"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/EvidenceGraph"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictRecord"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "resolution": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedAttribute"
+            },
+            "type": "array",
+            "title": "Resolution"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingItem"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "policy": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResult"
+            },
+            "type": "array",
+            "title": "Policy"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/RiskResult"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/CalibrationResult"
+          },
+          "evidence_confidence": {
+            "$ref": "#/components/schemas/EvidenceConfidence"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "llm_calls": {
+            "items": {
+              "$ref": "#/components/schemas/LLMCallRef"
+            },
+            "type": "array",
+            "title": "Llm Calls",
+            "default": []
+          },
+          "explanation": {
+            "$ref": "#/components/schemas/Explanation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intake",
+          "evidence",
+          "provenance",
+          "graph",
+          "conflicts",
+          "resolution",
+          "missing",
+          "policy",
+          "risk",
+          "calibration",
+          "evidence_confidence",
+          "decision",
+          "explanation"
+        ],
+        "title": "TraceStages"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerifyResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "first_broken_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Broken Seq"
+          },
+          "checked": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Checked"
+          },
+          "head_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "checked"
+        ],
+        "title": "VerifyResponse"
+      }
+    }
+  }
+}

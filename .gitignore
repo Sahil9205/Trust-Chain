@@ -158,7 +158,18 @@ venv/
 ENV/
 env.bak/
 venv.bak/
-/docs
+# Local working docs remain untracked; public deliverables
+# (ARCHITECTURE.md, EVALUATION.md, TRACE_SCHEMA.md, DEMO_SCRIPT.md, openapi.json, examples/) are tracked.
+/docs/PLAN.md
+/docs/PROGRESS.md
+/docs/MODULES.md
+/docs/OPEN_ITEMS.md
+/docs/PRESENTATION*.md
+/docs/PITCH_*.md
+/docs/presentation/
+/docs/phases/
+/docs/fixtures/
+/docs/.contract_work/
 
 
 # Conda environments
