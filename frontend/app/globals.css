@@ -13,7 +13,7 @@
   --surface: #ffffff;
   --surface-2: #faf6f6;
   --sand: #f0e4e4;
-  --border: color-mix(in srgb, #000000 10%, transparent);
+  --border: color-mix(in srgb, #000000 28%, transparent);
   --foreground: #000000;
   --muted: color-mix(in srgb, #000000 48%, #ffffff);
   --accent: #830000;

@@ -134,9 +134,12 @@ export default function ArchitecturePage() {
       </header>
 
       <Card title="System layers">
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LAYERS.map((layer) => (
-            <li key={layer.title}>
+            <li
+              key={layer.title}
+              className="rounded-[var(--radius)] border border-border bg-surface-2/40 p-4"
+            >
               <p className="text-sm font-semibold text-foreground">{layer.title}</p>
               <p className="mt-0.5 font-mono text-xs text-accent">{layer.tech}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{layer.body}</p>
@@ -169,9 +172,12 @@ export default function ArchitecturePage() {
       </Card>
 
       <Card title="At the end of the pipeline — what we hold">
-        <ul className="grid gap-5 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {ENDING.map((item) => (
-            <li key={item.title}>
+            <li
+              key={item.title}
+              className="rounded-[var(--radius)] border border-border bg-surface-2/40 p-4"
+            >
               <p className="text-sm font-semibold text-foreground">{item.title}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.body}</p>
             </li>
