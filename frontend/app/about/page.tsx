@@ -140,11 +140,18 @@ export default function AboutPage() {
       </Card>
 
       <p className="text-sm text-muted">
-        Start on the{" "}
+        For layers and the full data-flow pipeline, open{" "}
+        <Link
+          href="/architecture"
+          className="font-semibold text-accent underline-offset-2 hover:underline"
+        >
+          Architecture
+        </Link>
+        . Start on the{" "}
         <Link href="/" className="font-semibold text-accent underline-offset-2 hover:underline">
           Overview
         </Link>{" "}
-        for metrics, or open{" "}
+        for metrics, or{" "}
         <Link
           href="/decisions"
           className="font-semibold text-accent underline-offset-2 hover:underline"
