@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ArchitectureFlowBoard } from "@/components/ArchitectureFlowBoard";
 import { Card } from "@/components/ui/Card";
 
 const LAYERS = [
@@ -149,7 +150,8 @@ export default function ArchitecturePage() {
       </Card>
 
       <Card title="Data flow — start to finish">
-        <ol className="space-y-0">
+        <ArchitectureFlowBoard tiles={FLOW} />
+        <ol className="mt-6 space-y-0 border-t border-border">
           {FLOW.map((item, index) => (
             <li
               key={item.step}
