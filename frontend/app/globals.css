@@ -15,7 +15,7 @@
   --sand: #f0e4e4;
   --border: color-mix(in srgb, #000000 28%, transparent);
   --foreground: #000000;
-  --muted: color-mix(in srgb, #000000 48%, #ffffff);
+  --muted: color-mix(in srgb, #000000 68%, #ffffff);
   --accent: #830000;
   --accent-ink: #830000;
   /* Semantic labels stay distinct: approve ≠ red family */
